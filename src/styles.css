@@ -1140,3 +1140,14 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .writepick { display:grid; gap:10px; }
 .writepick .wp { display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:14px; border-radius:var(--r-sm); border:1px solid var(--line); border-left:3px solid var(--kc); background:color-mix(in srgb, var(--kc) 7%, transparent); color:var(--fg); font:inherit; cursor:pointer; }
 .writepick .wp span { display:grid; gap:2px; } .writepick .wp .tiny { color:var(--fg2, #b9b4aa); }
+
+/* ---- signed out on tablet/PC: no sidebar, so the screen owns the whole window – picture full screen, the form as a centred card ---- */
+@media (min-width:700px) {
+  .app:not(:has(> .tabbar)) > main { grid-column:1 / -1; grid-row:1 / -1; max-width:none; width:100%; margin:0; padding:0; }
+  .app:not(:has(> .tabbar)) > main > .screen { margin-inline:auto; max-width:720px; padding:28px 24px 60px; }
+  .app:not(:has(> .tabbar)) > main > .screen.login { max-width:none; min-height:100dvh; padding:24px; justify-content:center; align-items:center; }
+  .screen.login .login-bg { position:fixed; inset:0; width:100%; height:100%; opacity:.6; -webkit-mask-image:none; mask-image:none; }
+  .screen.login .login-art { position:fixed; inset:0; height:100%; background:radial-gradient(70% 70% at 50% 40%, rgba(10,10,11,.25), rgba(10,10,11,.82) 85%); }
+  .screen.login .login-body { width:min(440px, 100%); padding:32px 30px 26px; border-radius:22px; border:1px solid rgba(201,162,74,.22); background:color-mix(in srgb, #0d0d0f 78%, transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 30px 80px -30px rgba(0,0,0,.8); }
+  .screen.login .login-lang { position:fixed; top:20px; right:24px; }
+}
