@@ -47,8 +47,8 @@ export function Rooms() {
   const [closureList, setClosureList] = useState<Closure[]>([]);
   useEffect(() => { void api.listClosures().then(setClosureList).catch(() => setClosureList([])); }, []);
   const dayClosures = closureList.filter((c) => isoDate(day) >= c.from_date && isoDate(day) <= c.to_date);
-  const [view, setViewRaw] = useState<"list" | "grid">(() => { try { const v = localStorage.getItem("llds_cal_view"); if (v === "list" || v === "grid") return v; } catch { /* ignore */ } return typeof window !== "undefined" && window.innerWidth < 640 ? "list" : "grid"; });
-  const setView = (v: "list" | "grid") => { setViewRaw(v); try { localStorage.setItem("llds_cal_view", v); } catch { /* ignore */ } };
+  const [view, setViewRaw] = useState<"list" | "grid" | "week">(() => { try { const v = localStorage.getItem("llds_cal_view"); if (v === "list" || v === "grid" || v === "week") return v; } catch { /* ignore */ } return typeof window !== "undefined" && window.innerWidth < 640 ? "list" : "grid"; });
+  const setView = (v: "list" | "grid" | "week") => { setViewRaw(v); try { localStorage.setItem("llds_cal_view", v); } catch { /* ignore */ } };
   const [scope, setScope] = useState<"mine" | "all" | null>(null);   // null = not chosen yet → people with teams start on their own, staff/admin on all
   const [rooms, setRooms] = useState<Room[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -58,7 +58,7 @@ export function Rooms() {
   const [toast, setToast] = useState<string | null>(null);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const week = mondayOf(day);
-  const [weekSessions, setWeekSessions] = useState<Session[]>([]);   // for the dots in the day picker
+  const [weekSessions, setWeekSessions] = useState<Session[]>([]); const [weekBookings, setWeekBookings] = useState<Booking[]>([]);   // for the dots in the day picker
   const takeRef = useNav((s) => s.takeRef); const pendingRef = useNav((s) => s.pendingRef);
   useEffect(() => { // opened from a notification: jump to the training's day and open it
     const sid = takeRef("session_id"); if (!sid) return;
@@ -78,6 +78,8 @@ export function Rooms() {
     const from = day.toISOString(), to = addDays(day, 1).toISOString();
     const [r, s, b] = await Promise.all([api.listRooms(), api.listSessions(from, to), api.listBookings(from, to)]);
     setRooms(r); setSessions(s); setBookings(b); setAbsences(await api.listAbsences(s.map((x) => x.id)));
+    const w0 = mondayOf(day).toISOString(), w1 = addDays(mondayOf(day), 7).toISOString();   // the week view shows the same data for all seven days
+    void Promise.all([api.listSessions(w0, w1), api.listBookings(w0, w1)]).then(([ws, wb]) => { setWeekSessions(ws); setWeekBookings(wb); }).catch(() => { /* the day view still works */ });
   }, [day]);
   useEffect(() => { void load(); }, [load]);
 
@@ -91,7 +93,7 @@ export function Rooms() {
   const isoWeek = (d: Date) => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); const y = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return Math.ceil(((x.getTime() - y.getTime()) / 864e5 + 1) / 7); };
 
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => { const el = scroller.current; if (el) el.scrollTop = (15 - 9) * 48; }, [day.getTime()]); // default to the afternoon where the regular trainings are
+  useEffect(() => { const el = scroller.current; if (!el) return; el.scrollTop = (15 - 9) * 48; if (view === "week") { const c = el.querySelector<HTMLElement>(".col.sel"); if (c && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, c.offsetLeft - 52); } }, [day.getTime(), view]); // default to the afternoon where the regular trainings are
   return (
     <section className="screen rooms">
       <div className="rooms-bg" aria-hidden="true" style={{ backgroundImage: `url(${bgImg})` }} />
@@ -109,7 +111,7 @@ export function Rooms() {
       {dayEvents.length > 0 && <div className="evstrip" data-testid="day-events">{dayEvents.map((e) => <button key={e.id} className="evcard-mini" style={{ backgroundImage: `url(${catUrl(e.image_key) ?? artFor(e.id)})` }} onClick={() => setOpenEvent(e)}><span className="eyebrow">{t(`events.kind.${e.kind}`)} · {hm(e.starts_at)}{e.ends_at ? `–${hm(e.ends_at)}` : ""}</span><b>{e.title}</b>{e.place && <small>{e.place}</small>}</button>)}</div>}
       <div className="calctl" data-testid="cal-controls">
         {hasMine && <div className="seg2" role="tablist"><button type="button" className={sc === "mine" ? "on" : ""} data-testid="cal-mine" onClick={() => setScope("mine")}>{t("rooms.scopeMine")}</button><button type="button" className={sc === "all" ? "on" : ""} data-testid="cal-all" onClick={() => setScope("all")}>{t("rooms.scopeAll")}</button></div>}
-        <div className="seg2" role="tablist"><button type="button" className={view === "list" ? "on" : ""} data-testid="cal-list" onClick={() => setView("list")}>{t("rooms.viewList")}</button><button type="button" className={view === "grid" ? "on" : ""} data-testid="cal-grid" onClick={() => setView("grid")}>{t("rooms.viewGrid")}</button></div>
+        <div className="seg2" role="tablist"><button type="button" className={view === "list" ? "on" : ""} data-testid="cal-list" onClick={() => setView("list")}>{t("rooms.viewList")}</button><button type="button" className={view === "grid" ? "on" : ""} data-testid="cal-grid" onClick={() => setView("grid")}>{t("rooms.viewGrid")}</button><button type="button" className={view === "week" ? "on" : ""} data-testid="cal-week" onClick={() => setView("week")}>{t("rooms.viewWeek")}</button></div>
       </div>
       {view === "list" && <div className="card list callist" data-testid="cal-listview">
         {[...shown.map((x) => ({ at: x.starts_at, k: "s" as const, x })), ...bookings.filter((x) => x.status !== "rejected" && (sc === "all" || x.person_id === viewing.personId || x.person_id === me.person.id || me.children.some((c) => c.id === x.person_id))).map((x) => ({ at: x.starts_at, k: "b" as const, x }))].sort((a, b) => a.at.localeCompare(b.at)).map((r) => r.k === "s"
@@ -117,6 +119,37 @@ export function Rooms() {
           : <button type="button" key={"b" + r.x.id} className="item" data-testid="cal-row" onClick={() => setOpen({ kind: "booking", b: r.x })}><span className="when"><b>{hm(r.x.starts_at)}</b><small>{hm(r.x.ends_at)}</small></span><span className="grow">{r.x.title}<div className="tiny">{[r.x.room_name, t("rooms.booking")].filter(Boolean).join(" · ")}{r.x.status === "pending" ? " · " + t("rooms.pending") : ""}</div></span><span className="gold">›</span></button>)}
         {!shown.length && <p className="muted small" style={{ margin: 0 }}>{sc === "mine" ? t("rooms.noneMine") : t("rooms.noneDay")}</p>}
       </div>}
+      {view === "week" && (() => { const days = Array.from({ length: 7 }, (_, i) => addDays(week, i)); const cols = "44px repeat(7, minmax(132px, 1fr))";
+        const wShown = sc === "mine" && hasMine ? weekSessions.filter(mineOrChild) : weekSessions; return (
+      <div className="calwrap weekwrap" ref={scroller} data-testid="cal-weekview">
+        <div className="weekinner">
+          <div className="cal calhead weekhead" style={{ gridTemplateColumns: cols }}>
+            <div />{days.map((d) => <button type="button" key={d.toISOString()} className={"h" + (sameDay(d, day) ? " sel" : "") + (sameDay(d, new Date()) ? " today" : "")} onClick={() => { setDay(d); setView("grid"); }} title={t("rooms.openDay")}>{dayLabel(d).split(" ")[0]} {d.getDate()}</button>)}
+          </div>
+          <div className="cal" style={{ gridTemplateColumns: cols }}>
+            <div className="hours">{HOURS.map((h) => <div key={h} className="t">{h}.00</div>)}</div>
+            {days.map((d) => (
+              <div key={d.toISOString()} className={"col" + (sameDay(d, day) ? " sel" : "")} style={{ height: HOURS.length * 48 }}>
+                {sameDay(d, new Date()) && nowMin >= 9 * 60 && nowMin <= 23 * 60 && <div className="nowline" style={{ top: (nowMin - 9 * 60) / 60 * 48 }} />}
+                {packLane([
+                  ...wShown.filter((x) => sameDay(new Date(x.starts_at), d)).map((x) => ({ id: "s" + x.id, a: x.starts_at, b: x.ends_at, s: x })),
+                  ...weekBookings.filter((b) => b.status !== "rejected" && sameDay(new Date(b.starts_at), d)).map((b) => ({ id: "b" + b.id, a: b.starts_at, b: b.ends_at, bk: b })),
+                ]).map(({ item, col, cols: n }) => {
+                  const pos = { top: slotTop(item.a), height: slotH(item.a, item.b), left: `calc(${(col / n) * 100}% + 2px)`, width: `calc(${100 / n}% - 4px)` };
+                  if (item.s) { const x = item.s; const ri = Math.max(0, rooms.findIndex((r) => r.id === x.room_id)); return (
+                    <button key={item.id} className={"ev l" + ri + (mine(x) ? " mine" : isStaff ? "" : " other") + (x.cancelled ? " off cx" : x.moved ? " mv" : "")} style={pos} data-testid="week-ev" onClick={() => setOpen({ kind: "session", s: x })}>
+                      <b>{x.title ?? x.team_name}</b><small>{hm(x.starts_at)}–{hm(x.ends_at)}{x.cancelled ? <i className="tag cx">{t("rooms.cancelled")}</i> : x.moved ? <i className="tag mv">{t("rooms.moved")}</i> : null}</small>
+                    </button>); }
+                  const b = item.bk!; return (
+                    <button key={item.id} className={"ev booking" + (b.status === "pending" ? " pending" : "")} style={pos} data-testid="week-ev" onClick={() => setOpen({ kind: "booking", b })}>
+                      <b>{b.title}</b><small>{hm(b.starts_at)}–{hm(b.ends_at)}</small>
+                    </button>); })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="callegend" aria-hidden><span className="lg l0">{rooms[0]?.name}</span>{rooms[1] && <span className="lg l1">{rooms[1].name}</span>}<span className="lg cx">{t("rooms.cancelled")}</span><span className="lg mv">{t("rooms.moved")}</span></div>
+      </div>); })()}
       {view === "grid" && <>
       <div className="cal calhead" style={{ gridTemplateColumns: `44px repeat(${rooms.length}, 1fr)` }}>
         <div />{rooms.map((r) => <div key={r.id} className="h">{r.name}</div>)}

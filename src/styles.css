@@ -1151,3 +1151,18 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
   .screen.login .login-body { width:min(440px, 100%); padding:32px 30px 26px; border-radius:22px; border:1px solid rgba(201,162,74,.22); background:color-mix(in srgb, #0d0d0f 78%, transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 30px 80px -30px rgba(0,0,0,.8); }
   .screen.login .login-lang { position:fixed; top:20px; right:24px; }
 }
+
+/* ---- calendar: whole-week view (phone scrolls sideways, PC shows all seven days) ---- */
+.screen.rooms .calwrap.weekwrap { overflow:auto; padding:0 6px 0 0; }
+.weekinner { min-width:calc(44px + 7 * 136px); }
+.weekhead { position:sticky; top:0; z-index:12; margin-top:0; padding-top:4px; background:#0e0d0c; }
+.weekhead .h { background:none; border:0; font:inherit; font-size:.75rem; cursor:pointer; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; padding:8px 0; border-radius:8px; }
+.weekhead .h.today { color:var(--gold2); } .weekhead .h.sel { background:var(--gold-soft); color:var(--gold2); }
+.weekwrap .col.sel { background-color:rgba(201,162,74,.05); }
+.weekwrap .hours { position:sticky; left:0; z-index:10; background:#0e0d0c; }
+.weekwrap .weekhead > div:first-child { position:sticky; left:0; background:#0e0d0c; z-index:13; }
+.weekwrap .ev b { font-size:.72rem; }
+@media (min-width:1100px) { .weekinner { min-width:0; } }
+
+/* sidebar (PC): icon, label, then the counter at the far right – also when a tab has a counter */
+@media (min-width:1100px) { .tabbar .tabbadge { order:3; margin-left:auto; } }

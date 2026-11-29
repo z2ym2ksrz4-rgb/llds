@@ -685,7 +685,9 @@
     "yours": "your team",
     "noneMine": "No trainings for you this day. Tap All to see the whole school.",
     "noneDay": "No trainings this day.",
-    "training": "Training"
+    "training": "Training",
+    "viewWeek": "Week",
+    "openDay": "Open the day"
   },
   "feed": {
     "title": "Posts",

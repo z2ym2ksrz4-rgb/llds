@@ -685,7 +685,9 @@
     "yours": "dit hold",
     "noneMine": "Ingen træninger for dig denne dag. Tryk Alle for at se hele skolen.",
     "noneDay": "Ingen træninger denne dag.",
-    "training": "Træning"
+    "training": "Træning",
+    "viewWeek": "Uge",
+    "openDay": "Åbn dagen"
   },
   "feed": {
     "title": "Opslag",
