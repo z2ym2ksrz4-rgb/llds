@@ -33,7 +33,7 @@ for (const lang of ["da", "en"]) {
       h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:104px;line-height:1.02;margin:24px 0 0}p{font-size:40px;font-weight:300;color:#cfc8ba;margin:24px 0 0;line-height:1.3}
       .dev{position:absolute;left:50%;transform:translateX(-50%);top:560px;width:${dw}px;border-radius:60px;padding:22px;background:#000;border:1px solid rgba(201,162,74,.55);box-shadow:0 70px 140px -50px rgba(201,162,74,.45)}
       .dev img{display:block;width:100%;border-radius:40px}</style></head><body>
-      <div class=copy><div class=eyebrow>LL Dance Studio · Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
+      <div class=copy><div class=eyebrow>LL Dance Studio · LL Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
     await fp.waitForTimeout(1200); await fp.screenshot({ path: `store/ipad/${lang}-${i + 1}.png` }); await fp.close();
   }
 }

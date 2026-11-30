@@ -6,8 +6,8 @@ import sharp from "sharp";
 const OUT = "store/play"; const SITE = "../ilumie-site/play-assets/llds"; mkdirSync(OUT, { recursive: true }); mkdirSync(SITE, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium" });
 const COPY = {
-  da: [["Hele danseskolen i lommen", "Træninger, beskeder og billeder – samlet ét sted."], ["Dit hold", "Koreografi, formationer, mapper og beskeder fra træneren."], ["Din uge", "Næste træninger, afbud og events – med ét blik."], ["Events og stævner", "Program, pakkeliste og tilmelding."], ["Holdets eget rum", "Opslag, billeder og kommentarer – kun for holdet."], ["Stjerneshoppen", "Merchandise og klippekort med MobilePay."]],
-  en: [["Your dance school in your pocket", "Trainings, messages and photos – all in one place."], ["Your team", "Choreography, formations, folders and trainer messages."], ["Your week", "Next trainings, absences and events at a glance."], ["Events and competitions", "Programme, packing list and sign-up."], ["The team's own room", "Posts, photos and comments – for the team only."], ["The shop", "Merchandise and punch cards with MobilePay."]],
+  da: [["Hele danseskolen i lommen", "Træninger, beskeder og billeder – samlet ét sted."], ["Dit hold", "Koreografi, formationer, mapper og beskeder fra træneren."], ["Din uge", "Næste træninger, afbud og events – med ét blik."], ["Events og stævner", "Program, pakkeliste og tilmelding."], ["Alt på holdet ét sted", "Beskeder fra skolen og træneren, opslag og private samtaler – farvekodet."], ["Stjerneshoppen", "Merchandise og klippekort med MobilePay."]],
+  en: [["Your dance school in your pocket", "Trainings, messages and photos – all in one place."], ["Your team", "Choreography, formations, folders and trainer messages."], ["Your week", "Next trainings, absences and events at a glance."], ["Events and competitions", "Programme, packing list and sign-up."], ["Everything on the team", "Messages from the school and trainer, posts and private chats – colour coded."], ["The shop", "Merchandise and punch cards with MobilePay."]],
 };
 const shots = [];
 for (const lang of ["da", "en"]) {
@@ -23,7 +23,7 @@ for (const lang of ["da", "en"]) {
   await p.click(`nav.tabbar >> text=${tabs[1]}`); await snap("team");
   await p.click(`nav.tabbar >> text=${tabs[0]}`); await p.waitForTimeout(300); await p.evaluate(() => { const el = document.querySelector("[data-testid=your-week], .sec h2"); el?.scrollIntoView(); }); await snap("week");
   await p.click(`nav.tabbar >> text=${tabs[3]}`); await snap("events");
-  await p.click(`nav.tabbar >> text=${tabs[4]}`); await snap("social");
+  await p.click(`nav.tabbar >> text=${tabs[1]}`); await p.waitForSelector("[data-testid=team-stream] .sitem"); await p.evaluate(() => { const el = document.querySelector("[data-testid=team-stream]"); if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70); }); await snap("social");
   await p.click("[data-testid=shop]"); await snap("shop");
   await p.close();
   // frame 1080×2400
@@ -38,7 +38,7 @@ for (const lang of ["da", "en"]) {
       h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:88px;line-height:1.02;margin:22px 0 0}p{font-size:34px;font-weight:300;color:#cfc8ba;margin:24px 0 0;line-height:1.3}
       .dev{position:absolute;left:50%;transform:translateX(-50%);top:600px;width:${W * 0.78 | 0}px;border-radius:70px;padding:16px;background:#000;border:1px solid rgba(201,162,74,.55);box-shadow:0 60px 120px -40px rgba(201,162,74,.45)}
       .dev img{display:block;width:100%;border-radius:56px}</style></head><body>
-      <div class=copy><div class=eyebrow>LL Dance Studio · Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
+      <div class=copy><div class=eyebrow>LL Dance Studio · LL Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
     await fp.waitForTimeout(1200);
     const out = `${OUT}/${lang}-${i + 1}.png`; await fp.screenshot({ path: out }); await fp.close(); shots.push(out);
     mkdirSync(`${SITE}/${lang}`, { recursive: true }); copyFileSync(out, `${SITE}/${lang}/store-android-${i + 1}.png`);
@@ -58,7 +58,7 @@ for (const lang of ["da", "en"]) {
       h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:104px;line-height:1.02;margin:26px 0 0}p{font-size:40px;font-weight:300;color:#cfc8ba;margin:28px 0 0;line-height:1.3}
       .dev{position:absolute;left:50%;transform:translateX(-50%);top:700px;width:${W * 0.78 | 0}px;border-radius:84px;padding:18px;background:#000;border:1px solid rgba(201,162,74,.55);box-shadow:0 70px 140px -50px rgba(201,162,74,.45)}
       .dev img{display:block;width:100%;border-radius:68px}</style></head><body>
-      <div class=copy><div class=eyebrow>LL Dance Studio · Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
+      <div class=copy><div class=eyebrow>LL Dance Studio · LL Backstage</div><h1>${title}</h1><p>${sub}</p></div><div class=dev><img src="data:image/png;base64,${img}"></div></body></html>`);
     await fp.waitForTimeout(1200); await fp.screenshot({ path: `store/ios/${lang}-${i + 1}.png` }); await fp.close();
   }
 }
