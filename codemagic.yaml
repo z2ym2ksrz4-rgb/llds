@@ -20,7 +20,7 @@ workflows:
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
       node: 22
-      xcode: latest
+      xcode: 26.6   # pinned: an Xcode 27 build without the UIScene lifecycle is killed at launch on iOS 27 (App Review 30 Nov 2026)
       cocoapods: default
     triggering:
       events: [tag]
