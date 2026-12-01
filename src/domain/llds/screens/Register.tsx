@@ -42,6 +42,10 @@ export function Register() {
     <section className="screen">
       <header className="topbar"><h1 className="display">{t("register.title")}</h1></header>
       <p className="muted">{(txOverride ?? t("register.intro"))}</p>
+      <div className="card stack warnbox" data-testid="register-invited">
+        <span className="small"><b>{t("register.invitedTitle")}</b> {t("register.invitedBody", { email: email ?? "" })}</span>
+        <button type="button" className="chip" style={{ justifySelf: "start" }} onClick={() => void signOut()} data-testid="register-switch">{t("register.invitedSwitch")}</button>
+      </div>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <div className="field"><span>{t("register.iAm")}</span>
           <div className="chips">

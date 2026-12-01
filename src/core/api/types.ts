@@ -261,6 +261,8 @@ export interface Api {
   /** profile picture for me or my child: downscaled, stored privately; returns the storage path (also written to person.photo_path) */
   uploadAvatar(personId: string, file: File): Promise<string>;
   setPersonStatus(personId: string, status: PersonStatus): Promise<void>;
+  /** Fold a duplicate profile into the one that stays (teams, children, history, website profile, login); the duplicate is removed. */
+  mergePerson(keepId: string, dropId: string): Promise<void>;
   setAdmin(personId: string, isAdmin: boolean): Promise<void>;
   staffList(): Promise<Person[]>; // trainers + assistants + admins (for trainer/substitute pickers)
   /* supervised child login */

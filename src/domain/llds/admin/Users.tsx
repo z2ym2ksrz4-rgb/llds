@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type WebSignup, type PendingPerson, type Role, type Team, type InviteInput, type Member } from "@/core/api";
 import { useAuth } from "@/core/auth";
+import type { Person } from "@/core/api";
+import { keeper, lookalikes } from "../lib/dupes";
+import { humanize } from "@/core/errors";
 
 type Draft = Record<string, { team_id: string; role: Role }[]>; // personId -> memberships
 
@@ -12,13 +15,15 @@ export function AdminUsers() {
   const refresh = useAuth((s) => s.refresh);
   const [pending, setPending] = useState<PendingPerson[]>([]);
   const [web, setWeb] = useState<WebSignup[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [mergeAsk, setMergeAsk] = useState<string | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [draft, setDraft] = useState<Draft>({});
   const [admin, setAdmin] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const load = async () => { const [p, tm, w] = await Promise.all([api.listPending(), api.listTeams(), api.listWebSignups().catch(() => [] as WebSignup[])]); setPending(p); setTeams(tm); setWeb(w);
+  const load = async () => { const [p, tm, w] = await Promise.all([api.listPending(), api.listTeams(), api.listWebSignups().catch(() => [] as WebSignup[])]); setPending(p); setTeams(tm); setWeb(w); void api.listMembers().then(setMembers).catch(() => {});
     // pre-tick the teams people asked for (wished_teams holds team names from the website/app form) – Line only confirms
     setDraft((d) => { const next = { ...d }; const norm = (x: string) => x.toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim(); const pick = (pid: string, wished: string | null, isChild: boolean, wishedRoles: string[]) => { if (next[pid] || !wished) return; const parts = wished.split(/[·;,]| og /).map(norm).filter(Boolean); const hits = tm.filter((x) => parts.some((w) => w && (norm(x.name) === w || norm(x.name).startsWith(w)))); if (hits.length) next[pid] = hits.map((x) => ({ team_id: x.id, role: (!isChild && wishedRoles.includes("trainer") ? "trainer" : "dancer") as Role })); };
       for (const x of p) { if (!(x.wished_roles.includes("parent") && !x.wished_roles.includes("dancer"))) pick(x.id, x.wished_teams, false, x.wished_roles); for (const c of x.children) pick(c.id, c.wished_teams ?? null, true, []); } return next; }); };
@@ -59,6 +64,12 @@ export function AdminUsers() {
             <div><strong>{p.first_name} {p.last_name}</strong><div className="tiny">{p.email} · {p.phone}{p.birth_year ? ` · ${p.birth_year}` : ""}</div></div>
             <span className="chip warn">{t("admin.pending")}</span>
           </div>
+          {lookalikes(p, members).filter((o) => o.status === "approved").map((o) => { const key = p.id + o.id; const [keep, drop] = keeper(p as Person, o as Person); const nm = (x: Person) => `${x.first_name} ${x.last_name}`.trim(); return (
+            <div key={o.id} className="card stack warnbox" data-testid="pending-dupe">
+              <span className="small"><b>{t("admin.dupeTitle", { name: nm(o) })}</b> {t("admin.dupeBody", { teams: o.memberships.length, login: o.user_id ? t("admin.mergeHasLogin") : t("admin.mergeNoLogin"), email: o.email ?? "–" })}</span>
+              {mergeAsk === key ? <div className="row"><button className="cta grow" disabled={busy === p.id} data-testid="pending-merge-go" onClick={async () => { setBusy(p.id); try { await api.mergePerson(keep.id, drop.id); setMsg(t("admin.mergeDone", { name: nm(keep) })); setMergeAsk(null); await load(); void refresh(); } catch (x) { setMsg(humanize(String((x as Error).message ?? x))); } finally { setBusy(null); } }}>{t("admin.mergeGo", { drop: nm(drop), keep: nm(keep) })}</button><button className="ghost" onClick={() => setMergeAsk(null)}>{t("common.cancel")}</button></div>
+                : <button className="chip" style={{ justifySelf: "start" }} data-testid="pending-merge" onClick={() => setMergeAsk(key)}>{t("admin.dupeSame")}</button>}
+            </div>); })}
           <div className="tiny">{t("admin.wished")}: {p.wished_roles.map((r) => t(`roles.${r}`)).join(", ")}{p.wished_teams ? ` · ${p.wished_teams}` : ""}</div>
 
           {[{ person: p, isChild: false }, ...p.children.map((c) => ({ person: c, isChild: true }))].map(({ person, isChild }) => (

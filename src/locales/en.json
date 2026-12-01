@@ -86,7 +86,10 @@
     "submit": "Send for approval",
     "birthDate": "Date of birth",
     "parentEmail": "Parent's e-mail",
-    "parentEmailHint": "If you are {{from}}–{{to}}, a parent must approve that you use the app. If the parent already has the app, they are notified right away – otherwise the dance school will contact you."
+    "parentEmailHint": "If you are {{from}}–{{to}}, a parent must approve that you use the app. If the parent already has the app, they are notified right away – otherwise the dance school will contact you.",
+    "invitedTitle": "Invited or already a member?",
+    "invitedBody": "You are signed in as {{email}}, which we do not recognise. If your invitation went to another e-mail, sign in with that one – otherwise you end up with two profiles.",
+    "invitedSwitch": "Sign in with another e-mail"
   },
   "pending": {
     "title": "Thanks, {{name}}",
@@ -519,7 +522,22 @@
       "dustyblue": "Dusty blue",
       "sage": "Sage",
       "silver": "Silver"
-    }
+    },
+    "mergeLooks_one": "Looks like another profile – is it the same person?",
+    "mergeLooks_other": "Looks like {{count}} other profiles – is it the same person?",
+    "mergeOpen": "Same person as another profile? Merge them",
+    "mergeFind": "Search for the other profile",
+    "mergeHasLogin": "has a login",
+    "mergeNoLogin": "has not logged in",
+    "mergeTeams_one": "{{count}} team",
+    "mergeTeams_other": "{{count}} teams",
+    "mergeBothLogin": "both have a login – cannot be merged",
+    "mergeExplain": "{{keep}} stays, because that is the profile the person logs in with. Teams, children, history and the website profile move over from {{drop}}, which is then deleted. This cannot be undone.",
+    "mergeGo": "Merge {{drop}} into {{keep}}",
+    "mergeDone": "Merged – {{name}} now has everything.",
+    "dupeTitle": "May already exist: {{name}}.",
+    "dupeBody": "That profile is on {{teams}} teams and {{login}} (e-mail: {{email}}). If it is the same person, merge instead of approving a new one.",
+    "dupeSame": "It is the same person – merge"
   },
   "settings": {
     "language": "Language",
@@ -1796,7 +1814,10 @@
     "offline": "No connection – try again in a moment.",
     "server_update": "The server needs an update before this works. Tell the administrator.",
     "bad_dates": "The end date is before the start date.",
-    "too_long": "The period can be at most 120 days."
+    "too_long": "The period can be at most 120 days.",
+    "both_have_login": "Both profiles have a login, so they cannot be merged. Deactivate one instead.",
+    "email_exists": "That e-mail is already used by another profile. Open that profile, or merge the two.",
+    "same_person": "That is the same profile."
   },
   "cal": {
     "eyebrow": "Calendar",

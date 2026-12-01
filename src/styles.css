@@ -1166,3 +1166,6 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 
 /* sidebar (PC): icon, label, then the counter at the far right – also when a tab has a counter */
 @media (min-width:1100px) { .tabbar .tabbadge { order:3; margin-left:auto; } }
+
+/* a profile that looks like another one (possible duplicate): rose hairline, calm text */
+.card.warnbox { border-color: color-mix(in srgb, var(--rose) 55%, transparent); background: color-mix(in srgb, var(--rose) 7%, transparent); }

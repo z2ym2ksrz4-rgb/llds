@@ -171,6 +171,14 @@ export function scheduleOps(get: () => { S: SchedState; persons: Person[]; membe
     },
     async uploadAvatar(pid: string, file: File) { const g = get(); const p = g.persons.find((x) => x.id === pid); const url = URL.createObjectURL(file); if (p) { p.photo_path = "mock/" + pid; p.photo_url = url; } g.save(); g.emit(); return "mock/" + pid; },
     async updatePerson(pid: string, patch: { first_name?: string; last_name?: string; birth_date?: string | null; phone?: string | null; bio?: string | null; photo_path?: string | null; email?: string | null }) { const g = get(); const p = g.persons.find((x) => x.id === pid); if (p) { Object.assign(p, patch); if ("birth_date" in patch) p.birth_year = patch.birth_date ? Number(patch.birth_date.slice(0, 4)) : null; } g.save(); g.emit(); },
+    async mergePerson(keepId: string, dropId: string) {
+      const g = get(); const k = g.persons.find((x) => x.id === keepId), d = g.persons.find((x) => x.id === dropId); if (!k || !d) throw new Error("not found");
+      if (k.user_id && d.user_id) throw new Error("both have login");
+      for (const m of g.memberships.filter((x) => x.person_id === dropId)) { if (g.memberships.some((x) => x.person_id === keepId && x.team_id === m.team_id && x.role === m.role)) g.memberships.splice(g.memberships.indexOf(m), 1); else m.person_id = keepId; }
+      for (const x of g.guardians) { if (x.parent_id === dropId) x.parent_id = keepId; if (x.child_id === dropId) x.child_id = keepId; }
+      k.user_id = k.user_id ?? d.user_id; k.email = k.email ?? d.email; k.phone = k.phone ?? d.phone; k.birth_date = k.birth_date ?? d.birth_date; k.is_admin = k.is_admin || d.is_admin; if (d.status === "approved") k.status = "approved";
+      g.persons.splice(g.persons.indexOf(d), 1); g.save(); g.emit();
+    },
     async setPersonStatus(pid: string, status: PersonStatus) { const g = get(); const p = g.persons.find((x) => x.id === pid); if (p) p.status = status; g.save(); g.emit(); },
     async setAdmin(pid: string, isAdmin: boolean) { const g = get(); const p = g.persons.find((x) => x.id === pid); if (p) p.is_admin = isAdmin; g.save(); g.emit(); },
     async staffList() { const g = get(); return g.persons.filter((p) => p.status === "approved" && (p.is_admin || g.memberships.some((m) => m.person_id === p.id && m.role !== "dancer"))); },

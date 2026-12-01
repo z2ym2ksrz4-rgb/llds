@@ -86,7 +86,10 @@
     "submit": "Send til godkendelse",
     "birthDate": "Fødselsdato",
     "parentEmail": "Forælders e-mail",
-    "parentEmailHint": "Er du {{from}}–{{to}} år, skal en forælder godkende, at du bruger appen. Har forælderen allerede appen, får hun besked med det samme – ellers kontakter danseskolen jer."
+    "parentEmailHint": "Er du {{from}}–{{to}} år, skal en forælder godkende, at du bruger appen. Har forælderen allerede appen, får hun besked med det samme – ellers kontakter danseskolen jer.",
+    "invitedTitle": "Er du inviteret eller allerede medlem?",
+    "invitedBody": "Du er logget ind med {{email}}, og den e-mail kender vi ikke. Har du fået en invitation på en anden e-mail, så log ind med den – ellers får du to profiler.",
+    "invitedSwitch": "Log ind med en anden e-mail"
   },
   "pending": {
     "title": "Tak, {{name}}",
@@ -519,7 +522,22 @@
       "dustyblue": "Støvet blå",
       "sage": "Salvie",
       "silver": "Sølv"
-    }
+    },
+    "mergeLooks_one": "Ligner en anden profil – er det samme person?",
+    "mergeLooks_other": "Ligner {{count}} andre profiler – er det samme person?",
+    "mergeOpen": "Samme person som en anden profil? Flet dem",
+    "mergeFind": "Søg efter den anden profil",
+    "mergeHasLogin": "har login",
+    "mergeNoLogin": "har ikke logget ind",
+    "mergeTeams_one": "{{count}} hold",
+    "mergeTeams_other": "{{count}} hold",
+    "mergeBothLogin": "begge har login – kan ikke flettes",
+    "mergeExplain": "{{keep}} bliver stående, fordi det er den profil, personen logger ind med. Hold, børn, historik og profilen på websitet flyttes over fra {{drop}}, som derefter slettes. Det kan ikke fortrydes.",
+    "mergeGo": "Flet {{drop}} ind i {{keep}}",
+    "mergeDone": "Flettet – {{name}} har nu det hele.",
+    "dupeTitle": "Findes måske allerede: {{name}}.",
+    "dupeBody": "Den profil er på {{teams}} hold og {{login}} (e-mail: {{email}}). Er det samme person, så flet i stedet for at godkende en ny.",
+    "dupeSame": "Det er samme person – flet"
   },
   "settings": {
     "language": "Sprog",
@@ -1796,7 +1814,10 @@
     "offline": "Ingen forbindelse – prøv igen om lidt.",
     "server_update": "Serveren mangler en opdatering, før dette virker. Sig det til Steffen.",
     "bad_dates": "Slutdatoen ligger før startdatoen.",
-    "too_long": "Perioden må højst være 120 dage."
+    "too_long": "Perioden må højst være 120 dage.",
+    "both_have_login": "Begge profiler har et login, så de kan ikke flettes. Deaktivér den ene i stedet.",
+    "email_exists": "E-mailen bruges allerede af en anden profil. Åbn den profil, eller flet de to.",
+    "same_person": "Det er den samme profil."
   },
   "cal": {
     "eyebrow": "Kalender",

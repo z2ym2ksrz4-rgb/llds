@@ -120,6 +120,7 @@ export function supabaseSchedule(sb: SupabaseClient, fail: Fail, schoolId: () =>
       const row: Record<string, unknown> = { ...patch }; if ("birth_date" in patch) row.birth_year = patch.birth_date ? Number(patch.birth_date.slice(0, 4)) : null;
       const { error } = await sb.from("person").update(row).eq("id", pid); fail(error);
     },
+    async mergePerson(keepId: string, dropId: string) { const { error } = await sb.rpc("merge_person", { p_keep: keepId, p_drop: dropId }); fail(error); },
     async setPersonStatus(pid: string, status: PersonStatus) { const { error } = await sb.from("person").update({ status }).eq("id", pid); fail(error); },
     async setAdmin(pid: string, isAdmin: boolean) { const { error } = await sb.from("person").update({ is_admin: isAdmin }).eq("id", pid); fail(error); },
     async staffList(): Promise<Person[]> {

@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { api, type Member, type Role, type Team } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { Sheet } from "../components/Sheet";
+import { keeper, lookalikes } from "../lib/dupes";
+import { humanize } from "@/core/errors";
 
 type Props = { member: Member; all: Member[]; teams: Team[]; onClose: () => void; onChanged: () => void; onOpen: (m: Member) => void; toast: (m: string) => void };
 
@@ -208,6 +210,8 @@ export function MemberSheet({ member: p, all, teams, onClose, onChanged, onOpen,
         </div>
       </div>}
 
+      <MergeBox p={p} all={all} toast={toast} onDone={() => { onChanged(); onClose(); }} />
+
       <div className="row"><button className="cta grow" disabled={busy} onClick={() => void save()} data-testid="member-save">{t("common.save")}</button>
         <button className="ghost danger" onClick={async () => { if (!confirmOff) { setConfirmOff(true); setTimeout(() => setConfirmOff(false), 4000); return; } await api.setPersonStatus(p.id, "inactive"); toast(t("admin.deactivated")); onChanged(); onClose(); }}>{confirmOff ? t("admin.deactivateConfirm") : t("admin.deactivate")}</button></div>
     </Sheet>
@@ -243,6 +247,39 @@ function InviteBlock({ person: p, busy, setBusy, toast, onChanged }: { person: M
         {p.email && <button type="button" className="ghost small" onClick={() => setOpen(false)}>{t("common.cancel")}</button>}</div>
       {note && <p className={"small " + (note.ok ? "ok" : "warn")} role="status" style={{ margin: 0 }} data-testid="invite-note">{note.text}</p>}
       {!p.birth_date && !p.birth_year && <p className="tiny muted" style={{ margin: 0 }}>{t("admin.inviteNoBirth")}</p>}
+    </div>
+  );
+}
+
+/** "Samme person som en anden profil?" – suggests look-alikes and lets admin pick any other profile. The profile with the
+ *  login stays; everything on the other one moves over and the duplicate is removed. Two taps: choose, then confirm. */
+function MergeBox({ p, all, toast, onDone }: { p: Member; all: Member[]; toast: (m: string) => void; onDone: () => void }) {
+  const { t } = useTranslation();
+  const hits = useMemo(() => lookalikes(p, all), [p, all]);
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [other, setOther] = useState<Member | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const name = (m: Member) => `${m.first_name} ${m.last_name}`.trim();
+  const info = (m: Member) => [m.user_id ? t("admin.mergeHasLogin") : t("admin.mergeNoLogin"), t("admin.mergeTeams", { count: m.memberships.length }), m.email].filter(Boolean).join(" · ");
+  const list = q.trim().length > 1 ? all.filter((m) => m.id !== p.id && name(m).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
+  const [keep, drop] = other ? keeper(p, other) : [p, p];
+  const go = async () => { if (!other) return; setBusy(true); setErr(null);
+    try { await api.mergePerson(keep.id, drop.id); toast(t("admin.mergeDone", { name: name(keep) })); onDone(); }
+    catch (x) { setErr(humanize(String((x as Error).message ?? x))); } finally { setBusy(false); } };
+  const row = (m: Member) => <button type="button" key={m.id} className="item" style={{ width: "100%", textAlign: "left" }} disabled={!!(m.user_id && p.user_id)} onClick={() => setOther(m)} data-testid="merge-pick"><span className="grow"><b>{name(m)}</b><span className="tiny" style={{ display: "block" }}>{info(m)}{m.user_id && p.user_id ? " · " + t("admin.mergeBothLogin") : ""}</span></span><span aria-hidden>›</span></button>;
+  return (
+    <div className={"card stack" + (hits.length ? " warnbox" : "")} data-testid="merge-box">
+      {hits.length > 0 && <><b>{t("admin.mergeLooks", { count: hits.length })}</b><div className="list">{hits.map(row)}</div></>}
+      {!other && (open ? <><input placeholder={t("admin.mergeFind")} value={q} onChange={(e) => setQ(e.target.value)} data-testid="merge-search" /><div className="list">{list.map(row)}</div></>
+        : <button type="button" className="linklike small" style={{ justifySelf: "start", minHeight: 40 }} onClick={() => setOpen(true)} data-testid="merge-open">{t("admin.mergeOpen")}</button>)}
+      {other && <div className="stack" data-testid="merge-confirm">
+        <p className="small" style={{ margin: 0 }}>{t("admin.mergeExplain", { keep: name(keep), drop: name(drop) })}</p>
+        {err && <p className="small" style={{ color: "var(--rose)", margin: 0 }} data-testid="merge-error">{err}</p>}
+        <div className="row"><button type="button" className="cta grow" disabled={busy} onClick={() => void go()} data-testid="merge-go">{t("admin.mergeGo", { drop: name(drop), keep: name(keep) })}</button>
+          <button type="button" className="ghost" onClick={() => setOther(null)}>{t("common.cancel")}</button></div>
+      </div>}
     </div>
   );
 }
