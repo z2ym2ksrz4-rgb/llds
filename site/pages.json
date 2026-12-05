@@ -329,7 +329,7 @@
   ],
   "store": {
     "app_store": "https://apps.apple.com/dk/app/id6838018404",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ilumie.llds",
     "testflight": "https://testflight.apple.com/join/ydUVGeNt",
     "play_test": "https://play.google.com/apps/internaltest/4701228642208505878"
   }
