@@ -1133,7 +1133,8 @@
     "backHint": "Welcome back. If the payment went through, tap “I have paid”.",
     "punchNext": "No sign-up needed. Buy a punch card and show up – one punch per class.",
     "noPriceNext": "This team has no season price, so there is no sign-up here. Ask the dance school if in doubt.",
-    "punchBuy": "Buy a punch card"
+    "punchBuy": "Buy a punch card",
+    "ownHint": "Scan the code or open MobilePay, and enter the amount (DKK {{amount}}) and the reference below yourself."
   },
   "milestones": {
     "title": "Milestones",
@@ -1943,5 +1944,29 @@
     "emptyStaff": "No messages yet. Tap Write and welcome the team.",
     "trainerRoom": "Trainers' room",
     "trainerRoomSub": "Trainers and admin only"
+  },
+  "paycodes": {
+    "title": "MobilePay codes",
+    "intro": "The school's MobilePay boxes. Choose below which box each kind of payment goes to. Members see no difference.",
+    "dummy": "These are temporary codes on the standard number. Replace them with the school's real boxes.",
+    "label": "Description",
+    "labelPh": "E.g. Web shop (with VAT)",
+    "number": "Box number",
+    "uploadQr": "Upload QR code",
+    "replaceQr": "Replace QR code",
+    "removeQr": "Remove QR code",
+    "add": "New code",
+    "useTitle": "Used for",
+    "unnamed": "Unnamed",
+    "noNumber": "Without a number the app shows the QR picture and the payer types amount and reference. The website and e-mails use the standard number.",
+    "needs": "Each code needs a description and either a number or a QR code.",
+    "saved": "Codes saved",
+    "unreadable": "The QR code could not be read. The picture is saved, but the Open MobilePay button is not shown for it.",
+    "kind": {
+      "shop": "Shop",
+      "punch": "Punch cards",
+      "event": "Events and workshops",
+      "season": "Teams and season payment"
+    }
   }
 }

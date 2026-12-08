@@ -1133,7 +1133,8 @@
     "backHint": "Velkommen tilbage. Gik betalingen igennem, så tryk “Jeg har betalt”.",
     "punchNext": "Holdet kræver ingen tilmelding. Køb et klippekort, og mød op – ét klip pr. gang.",
     "noPriceNext": "Holdet har ingen sæsonpris, så der er ingen tilmelding her. Spørg danseskolen, hvis du er i tvivl.",
-    "punchBuy": "Køb klippekort"
+    "punchBuy": "Køb klippekort",
+    "ownHint": "Scan koden, eller åbn MobilePay, og skriv selv beløbet ({{amount}} kr.) og referencen herunder."
   },
   "milestones": {
     "title": "Milepæle",
@@ -1943,5 +1944,29 @@
     "emptyStaff": "Ingen beskeder endnu. Tryk Skriv og byd holdet velkommen.",
     "trainerRoom": "Trænerrummet",
     "trainerRoomSub": "Kun trænere og administrator"
+  },
+  "paycodes": {
+    "title": "MobilePay-koder",
+    "intro": "Skolens MobilePay-bokse. Vælg nederst, hvilken boks hver type betaling går til. Medlemmerne mærker ingen forskel.",
+    "dummy": "Det her er midlertidige koder på standardnummeret. Ret dem til skolens rigtige bokse.",
+    "label": "Beskrivelse",
+    "labelPh": "Fx Webshop (med moms)",
+    "number": "Boksens nummer",
+    "uploadQr": "Upload QR-kode",
+    "replaceQr": "Skift QR-kode",
+    "removeQr": "Fjern QR-kode",
+    "add": "Ny kode",
+    "useTitle": "Bruges til",
+    "unnamed": "Uden navn",
+    "noNumber": "Uden nummer vises QR-billedet i appen, og betaleren skriver selv beløb og reference. Websitet og mails bruger standardnummeret.",
+    "needs": "Hver kode skal have en beskrivelse og enten et nummer eller en QR-kode.",
+    "saved": "Koderne er gemt",
+    "unreadable": "QR-koden kunne ikke aflæses. Billedet er gemt, men knappen Åbn MobilePay vises ikke for den.",
+    "kind": {
+      "shop": "Shop",
+      "punch": "Klippekort",
+      "event": "Events og workshops",
+      "season": "Hold og sæsonbetaling"
+    }
   }
 }

@@ -159,7 +159,7 @@ export function EventSheet({ event, staff, onClose, onEdit, onChanged, toast }: 
             <button className="linklike tiny" aria-label={t("common.delete")} onClick={async () => { await api.removeEventGuest(g.id); await load(); onChanged(); }}>×</button></div>)}</div>
         </div>
       )}
-      {pay && event.price_dkk && <PaySheet amount={event.price_dkk} reference={`${event.title.slice(0, 20)} ${hats.find((h) => h.id === pay)?.first_name ?? ""}`} title={t("events.payTitle")} onClose={() => setPay(null)} onPaid={async () => { const pid = pay; setPay(null); try { await api.claimSignupPaid(event.id, pid); } catch { /* ignore */ } toast(t("events.paidClaimed")); await load(); onChanged(); }} />}
+      {pay && event.price_dkk && <PaySheet kind="event" amount={event.price_dkk} reference={`${event.title.slice(0, 20)} ${hats.find((h) => h.id === pay)?.first_name ?? ""}`} title={t("events.payTitle")} onClose={() => setPay(null)} onPaid={async () => { const pid = pay; setPay(null); try { await api.claimSignupPaid(event.id, pid); } catch { /* ignore */ } toast(t("events.paidClaimed")); await load(); onChanged(); }} />}
     </Sheet>
   );
 }

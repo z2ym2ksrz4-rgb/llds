@@ -52,7 +52,7 @@ export function MyWallet() {
       {orders.length > 0 && <div className="card list" style={{ marginTop: 8 }}><div className="eyebrow" style={{ padding: "4px 0" }}>{t("shop.myOrders")}</div>
         {orders.map((o) => <OrderRow key={o.id} order={o} onPay={(x) => setPay({ amount: x.total_dkk, ref: `LLDS #${x.number}`, title: t("shop.payTitle", { n: x.number }), done: async () => { await api.claimPaid(x.id); say(t("shop.claimed")); } })} />)}</div>}
       <button className="ghost small" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => setTab("shop")} data-testid="wallet-shop">{t("wallet.toShop")}</button>
-      {pay && <PaySheet amount={pay.amount} reference={pay.ref} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await pay.done(); setPay(null); await load(); }} />}
+      {pay && <PaySheet kind="punch" amount={pay.amount} reference={pay.ref} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await pay.done(); setPay(null); await load(); }} />}
       <Toast msg={toast} />
     </div>
   );

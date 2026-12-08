@@ -45,7 +45,12 @@ export type AuditionCandidate = { id: string; team_id: string; person_id: string
   team_name: string; audition_video_url: string | null; audition_text: string | null; audition_event_id: string | null; audition_sent_at: string | null; audition_at: string | null; audition_place: string | null };
 export type Feedback = { id: string; person_id: string | null; person_name: string | null; mood: "love" | "ok" | "meh"; body: string; context: string | null; created_at: string; read_at: string | null };
 
+/** What a payment is for – decides which MobilePay box it goes to. */
+export type PayKind = "shop" | "punch" | "event" | "season";
+/** One MobilePay box: a description for the admin, the box number (amount and reference are then pre-filled) and/or an uploaded QR picture. */
+export type PayCode = { id: string; label: string; number?: string | null; image?: string | null; link?: string | null; dummy?: boolean };
 export type Appearance = {
+  pay?: { codes: PayCode[]; use?: Partial<Record<PayKind, string>> };   // Admin → Betalinger → MobilePay-koder
   home?: string[];           // order of Home sections (keys from HOME_SECTIONS plus "box:<id>"); unknown keys appended in default order
   hidden?: string[];         // section keys hidden for everyone
   boxes?: CustomBox[];

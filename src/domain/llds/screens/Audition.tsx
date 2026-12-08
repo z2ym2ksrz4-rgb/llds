@@ -183,7 +183,7 @@ export function AuditionCards() {
           <button className="cta" data-testid="audition-accept-confirm" onClick={() => void respond(accepting, true)}>{t("audition.acceptConfirm")}</button>
         </Sheet>
       )}
-      {pay && <PaySheet amount={pay.amount} reference={pay.reference} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await api.claimPaymentPaid(pay.id); say(t("pay.claimed")); setPay(null); }} />}
+      {pay && <PaySheet kind="season" amount={pay.amount} reference={pay.reference} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await api.claimPaymentPaid(pay.id); say(t("pay.claimed")); setPay(null); }} />}
       <Toast msg={toast} />
     </div></>
   );

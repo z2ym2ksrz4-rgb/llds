@@ -1,3 +1,4 @@
+import { PayCodes } from "../admin/PayCodes";
 import { CalendarAdd } from "../components/CalendarAdd";
 import { teamCalItems, type CalEntry } from "../lib/calendar";
 import { SEASON_END } from "../lib/time";
@@ -62,7 +63,7 @@ export function MyPayments({ onBack, embedded, inline }: { onBack?: () => void; 
         {shown.map((p) => <PaymentRow key={p.id} p={p} onPay={() => setPay(p)} />)}
         {!shown.length && <p className="muted">{t("pay.none")}</p>}
       </div>}
-      {pay && pay.amount_dkk != null && <PaySheet amount={(pay.installments ?? 1) > 1 ? pay.per_rate_dkk ?? pay.amount_dkk : pay.amount_dkk} reference={(pay.installments ?? 1) > 1 ? `${pay.reference} rate ${(pay.rates_paid ?? 0) + 1}/${pay.installments}` : pay.reference} title={`${pay.team_name} · ${pay.dancer_name.split(" ")[0]}`} onClose={() => setPay(null)} onPaid={async () => { await api.claimPaymentPaid(pay.id); setPay(null); say(t("pay.claimed")); await load(); }} />}
+      {pay && pay.amount_dkk != null && <PaySheet kind="season" amount={(pay.installments ?? 1) > 1 ? pay.per_rate_dkk ?? pay.amount_dkk : pay.amount_dkk} reference={(pay.installments ?? 1) > 1 ? `${pay.reference} rate ${(pay.rates_paid ?? 0) + 1}/${pay.installments}` : pay.reference} title={`${pay.team_name} · ${pay.dancer_name.split(" ")[0]}`} onClose={() => setPay(null)} onPaid={async () => { await api.claimPaymentPaid(pay.id); setPay(null); say(t("pay.claimed")); await load(); }} />}
       {!embedded && <Toast msg={toast} />}
     </section>
   );
@@ -117,7 +118,7 @@ export function JoinTeam({ onClose, toast, initialTeam }: { onClose: () => void;
   const [err, setErr] = useState<string | null>(null);   // shown inside the sheet – a toast alone was easy to miss
   const submit = async () => { if (!team) return; setBusy(true); setErr(null); try { const r = await api.appSignupTeam(team.id, who, plan); setDone(r); } catch (e) { const m = (e as Error).message; setErr(m.includes("already") ? t("pay.already") : m.includes("closed") ? t("pay.closedToast") : m.includes("audition") ? t("pay.auditionToast") : humanize(m)); toast(m.includes("already") ? t("pay.already") : m.includes("closed") ? t("pay.closedToast") : m.includes("audition") ? t("pay.auditionToast") : m); } finally { setBusy(false); } };
   if (done && done.amount_dkk == null) return <Sheet onClose={onClose} eyebrow={done.team} title={t("pay.requested")}><p className="small">{done.note ?? t("pay.ratesText")}</p><button className="cta" onClick={onClose}>{t("common.ok")}</button></Sheet>;
-  if (done) return <PaySheet amount={(done.installments ?? 1) > 1 ? done.per_rate_dkk ?? done.amount_dkk ?? 0 : done.amount_dkk ?? 0} reference={(done.installments ?? 1) > 1 ? `${done.reference} rate 1/${done.installments}` : done.reference} title={`${done.team}${(done.installments ?? 1) > 1 ? ` · ${t("pay.firstRate")} 1/${done.installments}` : ""}`} onClose={onClose} onPaid={async () => { await api.claimPaymentPaid(done.id); toast(t("pay.claimed")); onClose(); }}  extra={<div className="caloffer" data-testid="join-cal"><CalendarAdd series className="ghost" testid="join-cal-add" label={t("cal.teamOffer")} items={calItems} /></div>} />;
+  if (done) return <PaySheet kind="season" amount={(done.installments ?? 1) > 1 ? done.per_rate_dkk ?? done.amount_dkk ?? 0 : done.amount_dkk ?? 0} reference={(done.installments ?? 1) > 1 ? `${done.reference} rate 1/${done.installments}` : done.reference} title={`${done.team}${(done.installments ?? 1) > 1 ? ` · ${t("pay.firstRate")} 1/${done.installments}` : ""}`} onClose={onClose} onPaid={async () => { await api.claimPaymentPaid(done.id); toast(t("pay.claimed")); onClose(); }}  extra={<div className="caloffer" data-testid="join-cal"><CalendarAdd series className="ghost" testid="join-cal-add" label={t("cal.teamOffer")} items={calItems} /></div>} />;
   if (childLogin) return <Sheet onClose={onClose} eyebrow={t("pay.joinEyebrow")} title={t("pay.join")}><p className="small">{t("pay.childCannot")}</p><button className="cta" onClick={onClose}>{t("common.ok")}</button></Sheet>;
   const st = team ? state(team) : "open";
   const audAt = team?.audition_event_id ? events.find((e) => e.id === team.audition_event_id) ?? null : null;
@@ -169,7 +170,7 @@ export function PaymentsAdmin() {
   const { t } = useTranslation();
   const [list, setList] = useState<WebSignup[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [compose, setCompose] = useState(false);
+  const [compose, setCompose] = useState(false); const [codesOpen, setCodesOpen] = useState(false);
   const [filter, setFilter] = useState<"open" | "all">("open");
   const [toast, setToast] = useState<string | null>(null); const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const load = useCallback(async () => { const [l, ts] = await Promise.all([api.listWebSignups(), api.listTeams()]); setList(l); setTeams(ts); }, []);
@@ -181,6 +182,8 @@ export function PaymentsAdmin() {
   return (
     <section className="screen">
       <header className="topbar"><h1 className="display">{t("pay.adminTitle")}</h1><button className="small" onClick={() => setCompose(true)} data-testid="pay-new">+ {t("pay.request")}</button></header>
+      <div className="row" style={{ justifyContent: "flex-end", marginTop: -4 }}><button className="linklike small" data-testid="pay-codes" onClick={() => setCodesOpen(true)}>{t("paycodes.title")}</button></div>
+      {codesOpen && <PayCodes onClose={() => setCodesOpen(false)} toast={say} />}
       <div className="row between"><div className="subtabs" style={{ margin: 0 }}><button className={filter === "open" ? "on" : ""} onClick={() => setFilter("open")}>{t("pay.openFilter")}</button><button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>{t("pay.all")}</button></div><span className="tiny">{shown.length} · {kr(sum)}</span></div>
       <div className="row" style={{ gap: 8, margin: "8px 0", flexWrap: "wrap", alignItems: "center" }}><select value={teamF} data-testid="pay-teamfilter" onChange={(e) => setTeamF(e.target.value)} style={{ maxWidth: 260 }}><option value="">{t("pay.allTeams")}</option>{teams.filter((x) => list.some((p) => p.team_id === x.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>{old > 0 && <span className="chip small warn" data-testid="pay-old">{t("pay.olderThan7", { count: old })}</span>}{old > 0 && <button type="button" className="ghost small" data-testid="pay-remind" onClick={async () => { try { const n = await api.remindUnpaid(teamF || null); say(n ? t("pay.reminded", { count: n }) : t("pay.remindedNone")); } catch (e) { say((e as Error).message); } }}>{t("pay.remind")}</button>}</div>
       <div className="card list" data-testid="admin-payments">

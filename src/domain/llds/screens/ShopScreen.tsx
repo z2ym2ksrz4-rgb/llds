@@ -108,7 +108,7 @@ export function ShopScreen() {
             {!orders.length && !cards.length && <p className="muted">{t("shop.noHistory")}</p>}</div>
         </Sheet>
       )}
-      {pay && <PaySheet amount={pay.amount} reference={pay.ref} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await pay.done(); setPay(null); await load(); }} />}
+      {pay && <PaySheet kind={pay.ref.startsWith("Klippekort") ? "punch" : "shop"} amount={pay.amount} reference={pay.ref} title={pay.title} onClose={() => setPay(null)} onPaid={async () => { await pay.done(); setPay(null); await load(); }} />}
       <Toast msg={toast} />
     </section>
   );
