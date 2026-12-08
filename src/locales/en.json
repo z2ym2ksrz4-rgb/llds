@@ -177,7 +177,9 @@
       "gallery": "Choose at least three pictures for the front page",
       "content": "Upload the first video, folder or picture"
     },
-    "trainerRowSub": "{{name}} is the trainer of this team"
+    "trainerRowSub": "{{name}} is the trainer of this team",
+    "changeImage": "Change picture",
+    "imageSaved": "Picture changed"
   },
   "home": {
     "hi": "Hi {{name}}",

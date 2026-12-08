@@ -177,7 +177,9 @@
       "gallery": "Vælg mindst tre billeder til forsiden",
       "content": "Læg den første video, mappe eller billede op"
     },
-    "trainerRowSub": "{{name}} er træner på holdet"
+    "trainerRowSub": "{{name}} er træner på holdet",
+    "changeImage": "Skift billede",
+    "imageSaved": "Billedet er skiftet"
   },
   "home": {
     "hi": "Hej {{name}}",

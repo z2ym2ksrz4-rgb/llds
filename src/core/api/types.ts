@@ -250,6 +250,8 @@ export interface Api {
   updateTeam(id: string, patch: TeamInput): Promise<void>;
   /** Admin or the team's trainer/assistant: pictures for the Home carousel. */
   setTeamGallery(teamId: string, refs: string[]): Promise<void>;
+  /** Trainer or admin changes a picture on the team page. ref = URL or art/catalog path. */
+  setTeamImage(teamId: string, kind: "cover" | "about", ref: string): Promise<void>;
   listMembers(): Promise<Member[]>;
   setMemberships(personId: string, memberships: { team_id: string; role: Role }[]): Promise<void>;
   /** Admin: replace the set of children linked to a parent (guardian rows). */

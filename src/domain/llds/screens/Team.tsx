@@ -23,6 +23,11 @@ import { MessageComposer } from "../components/Messages";
 import { TeamStream } from "../components/TeamStream";
 import { ScrollList } from "../components/ScrollList";
 import { GalleryPicker } from "../components/TeamCarousel";
+import { MediaLibrary } from "../components/ImagePicker";
+import { CATALOG } from "../lib/catalog";
+import { humanize } from "@/core/errors";
+
+const ImgIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10.5" r="1.6" /><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" /></svg>;
 import { TopRight } from "../components/ProfileMenu";
 import { Folders } from "./Folders";
 import { Choreo } from "./Choreo";
@@ -66,7 +71,7 @@ export function TeamScreen() {
   const lead = canRemove;   // trainer/admin runs the team; an assistant (often 16) gets the light staff view: attendance, lesson plan, messages – no editing of the team's profile, media or messages
   const assistantOnly = staff && !lead;
   const [openBadge, setOpenBadge] = useState<PersonBadge | null>(null);
-  const [galleryOpen, setGalleryOpen] = useState(false); const [readyHidden, setReadyHidden] = useState(() => { try { return !!localStorage.getItem("llds_ready_" + (teamId ?? "")); } catch { return false; } }); const refreshMe = useAuth((x) => x.refresh);
+  const [galleryOpen, setGalleryOpen] = useState(false); const [imgEdit, setImgEdit] = useState<"cover" | "about" | null>(null); const [readyHidden, setReadyHidden] = useState(() => { try { return !!localStorage.getItem("llds_ready_" + (teamId ?? "")); } catch { return false; } }); const refreshMe = useAuth((x) => x.refresh);
   const [awardTitle, setAwardTitle] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
@@ -127,6 +132,9 @@ export function TeamScreen() {
   );
 
   const aboutImg = aboutImage(team, heroUrl);
+  // the pictures a trainer can choose between: everything the team already owns (Line's photos, earlier covers)
+  const teamPhotos = [...new Set([team.cover_url, team.alt_url, team.about_url, ...(team.photos ?? [])].filter((u): u is string => !!u && u.startsWith("http")))];
+  const imgRef = (v: string | null | undefined) => v?.startsWith("art/catalog/") ? v.replace("art/catalog/", "").replace(/\.\w+$/, "") : v?.startsWith("http") ? v : null;
   const kidsTeam = ["mini", "kids", "junior"].includes(team.category);   // trophy/emblem ghosts motivate children – adults (Hit Fit) get none
   return (
     <section className="screen team" style={teamAccent(team)}>
@@ -134,6 +142,7 @@ export function TeamScreen() {
       <TabNews tab="team" />
       <TeamPicker />
       <div className={"hero photo kb" + (isSitePhoto(heroUrl) && !team.focus ? " own" : "")} data-testid="team-hero" data-tour="team-hero"><HeroMedia src={heroUrl!} focus={team.focus} className="warm" blurClass="warm" />
+        {lead && <button type="button" className="imgedit" data-testid="team-hero-edit" aria-label={t("team.changeImage")} title={t("team.changeImage")} onClick={(e) => { e.stopPropagation(); setImgEdit("cover"); }}><ImgIcon /></button>}
         <div className="teamhero-text"><div className="eyebrow">{team.style} · {t(`category.${team.category}`)} · {team.level}</div><h2 className="display">{team.name}</h2>
           <div className="teamhero-meta">
             {(trainers[0] || roster.staff[0]) && <span className="who">{trainers[0] ? <Avatar person={trainers[0]} size="small" /> : <span className="avatar small">{roster.staff[0]!.name[0]}</span>}<span className="small">{trainers[0]?.first_name ?? roster.staff[0]?.name.split(" ")[0]}</span></span>}
@@ -185,7 +194,7 @@ export function TeamScreen() {
       <details className="sec fold team-more" data-testid="team-more-fold"><summary><h2>{t("team.moreAbout")}</h2><span className="tiny muted">{t("team.moreAboutSub")}</span><span className="caret">⌄</span></summary>
       {(team.description || team.price || team.day_time) && (
         <div className="sec" data-testid="team-about-fold"><h2>{t("team.about")}</h2><div className="card" data-testid="team-about">
-          {aboutImg && <div className="mood" data-testid="team-about-img" style={focusStyle(aboutImg === resolveImage(team.cover_url) ? team.focus : null, { backgroundImage: `url(${aboutImg})` })} />}
+          {aboutImg && <div className="mood" data-testid="team-about-img" style={focusStyle(aboutImg === resolveImage(team.cover_url) ? team.focus : null, { backgroundImage: `url(${aboutImg})` })}>{lead && <button type="button" className="imgedit" data-testid="team-about-edit" aria-label={t("team.changeImage")} title={t("team.changeImage")} onClick={() => setImgEdit("about")}><ImgIcon /></button>}</div>}
           {(team.day_time || team.years) && <div className="small muted" style={{ marginBottom: 8 }}>{[team.day_time, team.years].filter(Boolean).join(" · ")}</div>}
           {team.description && <About text={team.description} />}
           {team.price && (staff || role === "parent") && <div className="row between" style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)" }}><span className="tiny">{t("team.price")}</span><span className="gold small">{team.price}</span></div>}
@@ -203,6 +212,10 @@ export function TeamScreen() {
       </ScrollList></div>}
 
       {lead && <div className="row" style={{ justifyContent: "flex-end", marginTop: -6 }}><button className="linklike small" data-testid="open-gallery" onClick={() => setGalleryOpen(true)}>{t("gallery.edit")}</button></div>}
+      {imgEdit && <MediaLibrary tag="team" start="team" own={teamPhotos} value={imgRef(imgEdit === "cover" ? team.cover_url : team.about_url)} onClose={() => setImgEdit(null)} onPick={async (k) => {
+        const kind = imgEdit; setImgEdit(null);
+        try { await api.setTeamImage(team.id, kind, k.startsWith("http") ? k : `art/catalog/${CATALOG.find((c) => c.key === k)?.file}`); say(t("team.imageSaved")); await refreshMe(); void load(); } catch (e) { say(humanize(String((e as Error).message ?? e))); }
+      }} />}
       {galleryOpen && <GalleryPicker team={team} onClose={() => setGalleryOpen(false)} onSaved={() => { setGalleryOpen(false); say(t("gallery.saved")); void refreshMe(); }} />}
       {(badges.length > 0 || (staff && kidsTeam)) && <div className="sec"><div className="row between"><h2>{t("badges.title")}</h2>{lead && <button className="linklike small" onClick={() => setPage("dancers")}>{t("badges.give")}</button>}</div><ScrollList testId="team-badges">
         {[...badges].sort((x, y) => y.created_at.localeCompare(x.created_at)).map((b) => <button key={b.id} className="item" onClick={() => setOpenBadge(b)}><span className="emblem sm"><span className="e">{b.emoji}</span></span><span className="grow">{b.person_name}<div className="tiny">{b.name}{b.note ? ` · “${b.note}”` : ""} · {ago(b.created_at)}</div></span></button>)}

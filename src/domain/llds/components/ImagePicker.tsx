@@ -39,12 +39,12 @@ export function ImagePicker({ value, onChange, tag, allowNone = true, label, own
 }
 
 /** The shared media library as a sheet: folders (own uploads), the team's photos, built-in catalogue – and upload into any folder. */
-export function MediaLibrary({ tag, value, own: ownUrls = [], onPick, onClose }: { tag: Tag; value: string | null; own?: string[]; onPick: (ref: string) => void; onClose: () => void }) {
+export function MediaLibrary({ tag, value, own: ownUrls = [], onPick, onClose, start }: { tag: Tag; value: string | null; own?: string[]; onPick: (ref: string) => void; onClose: () => void; start?: "team" }) {
   const { t } = useTranslation();
   const isAdmin = useAuth((s) => !!s.me?.person.is_admin);
   const teams = useAuth((s) => s.me?.teams ?? []);
   const [own, setOwn] = useState<CatalogEntry[]>([]);
-  const [folder, setFolder] = useState<string>("all");
+  const [folder, setFolder] = useState<string>(start === "team" && ownUrls.length > 0 ? "team" : "all");
   const [teamFilter, setTeamFilter] = useState<string>("all");
   // every team's photos (Line's site photos, uploaded covers) – so an event can carry the picture of the team it is about
   const teamPhotos = teams.map((x) => ({ team: x, urls: [...new Set([x.cover_url, x.alt_url, x.about_url, ...(x.photos ?? [])].filter((u): u is string => !!u && /^https?:/.test(u)))] })).filter((x) => x.urls.length > 0);

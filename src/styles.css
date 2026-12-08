@@ -1169,3 +1169,8 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 
 /* a profile that looks like another one (possible duplicate): rose hairline, calm text */
 .card.warnbox { border-color: color-mix(in srgb, var(--rose) 55%, transparent); background: color-mix(in srgb, var(--rose) 7%, transparent); }
+
+/* small "change picture" button on the team page's pictures (trainer/admin only) */
+.imgedit { position:absolute; top:10px; right:10px; z-index:3; width:40px; height:40px; padding:0; display:grid; place-content:center; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:rgba(12,11,10,.55); color:#fff; -webkit-appearance:none; appearance:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); cursor:pointer; }
+.imgedit:focus-visible { outline:2px solid var(--gold, #d2b06a); outline-offset:2px; }
+.card .mood { position:relative; }
