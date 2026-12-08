@@ -140,6 +140,7 @@ export const mockApi: Api = {
     for (const a of S.persons.filter((p) => p.is_admin && p.status === "approved")) notify(a.id, "signup", "Ny tilmelding 📝", `${i.firstName} ${i.lastName}${i.wishedTeams ? " – " + i.wishedTeams : ""}`, { person_id: pid });
     save(); emit();
   },
+  async setPhotoConsent(personId, ok) { const p = S.persons.find((x) => x.id === personId); if (p) { p.photo_consent = ok; p.photo_consent_at = new Date().toISOString(); } save(); emit(); },
   async updateNotifyPrefs(prefs) { const me = meRow(); if (me) me.notify_prefs = prefs; save(); emit(); },
   async listWebSignups() { return S.payments ?? []; },
   async setWebSignupStatus(id, status) { const p = (S.payments ?? []).find((x) => x.id === id); if (p) { if (status === "paid" && (p.installments ?? 1) > 1) { p.rates_paid = Math.min(p.installments!, (p.rates_paid ?? 0) + 1); p.claimed_paid_at = null; if (!S.memberships.some((m) => m.person_id === p.dancer_id && m.team_id === p.team_id)) S.memberships.push({ person_id: p.dancer_id, team_id: p.team_id, role: "dancer" }); if (p.rates_paid! < p.installments!) { save(); emit(); return; } } p.status = status; if (status === "paid") { if (!S.memberships.some((m) => m.person_id === p.dancer_id && m.team_id === p.team_id)) S.memberships.push({ person_id: p.dancer_id, team_id: p.team_id, role: "dancer" }); for (const pid of new Set([p.dancer_id, p.contact_id])) notify(pid, "payment", "Betaling modtaget ✓", `${p.team_name} · ${p.amount_dkk} kr.`, { payment_id: p.id }); } } save(); emit(); },

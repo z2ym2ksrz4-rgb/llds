@@ -19,6 +19,7 @@ export type Person = {
   status: PersonStatus;
   is_admin: boolean;
   photo_consent: boolean | null;
+  photo_consent_at?: string | null;
   photo_path?: string | null;     // storage path (private bucket) – API fills photo_url with a signed URL
   photo_url?: string | null;
   bio?: string | null;             // "about me", optional
@@ -140,6 +141,8 @@ export interface Api {
   claimPaymentPaid(id: string): Promise<void>;                  // "Jeg har betalt" on a season payment
   appSignupTeam(teamId: string, personId: string, plan: string): Promise<{ id: string; reference: string; amount_dkk: number | null; amount_before_dkk: number | null; discount_pct: number; team: string; installments?: number; fee_dkk?: number; per_rate_dkk?: number | null; note?: string | null }>;
   requestPayment(input: { team_id: string; person_ids: string[]; plan: string; amount_dkk: number; discount_pct: number; message?: string | null }): Promise<number>;   // person + children without own login + auth user; throws 'last admin'
+  /** Photo consent for oneself or one's child (asked at first login, changeable in Min profil). */
+  setPhotoConsent(personId: string, ok: boolean): Promise<void>;
   getAppearance(): Promise<Appearance>;      // works before login (anon)
   saveAppearance(a: Appearance): Promise<void>; // admin
   signUp(input: SignUpInput): Promise<void>;

@@ -10,7 +10,7 @@ const COPY = {
 mkdirSync("store/ipad", { recursive: true });
 for (const lang of ["da", "en"]) {
   const p = await b.newPage({ viewport: { width: 1024, height: 1366 }, deviceScaleFactor: 2 });
-  await p.addInitScript((l) => { try { localStorage.setItem("llds_tour", JSON.stringify({ state: "done", at: Date.now() })); localStorage.setItem("llds_notif_asked", JSON.stringify({ at: Date.now() })); localStorage.setItem("llds_welcome", new Date().toDateString()); localStorage.setItem("llds_lang", l); localStorage.setItem("llds_settings", JSON.stringify({ language: l })); } catch {} }, lang);
+  await p.addInitScript((l) => { try { localStorage.setItem("llds_tour", JSON.stringify({ state: "done", at: Date.now() })); localStorage.setItem("llds_notif_asked", JSON.stringify({ at: Date.now() })); localStorage.setItem("llds_consent_later", JSON.stringify({ at: Date.now() })); localStorage.setItem("llds_welcome", new Date().toDateString()); localStorage.setItem("llds_lang", l); localStorage.setItem("llds_settings", JSON.stringify({ language: l })); } catch {} }, lang);
   await p.goto("http://localhost:4173/", { waitUntil: "networkidle" }); await p.evaluate((l) => { localStorage.clear(); localStorage.setItem("llds_lang", l); localStorage.setItem("llds_settings", JSON.stringify({ language: l })); }, lang); await p.reload({ waitUntil: "networkidle" });
   await p.fill("#email", "parent@demo"); await p.click("form button.cta"); await p.fill("#code", "000000"); await p.click("form button.cta"); await p.waitForSelector("nav.tabbar");
   await p.addStyleTag({ content: ".testmenu,.viewbar{display:none!important}" });

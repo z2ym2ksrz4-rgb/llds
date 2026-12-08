@@ -34,7 +34,7 @@ export const SITE_TEXT_DEFAULTS: Record<string, string> = {
   "site.heroTitle": "Dans med hjertet. | Vind med holdet.",
   "site.heroLead": "Danseskole for alle aldre – fra de allermindste til elitehold, der stiller op til DM. Showdance, hip hop, contemporary, disco, ballet og spring.",
   "site.welcomeTitle": "Velkommen til | LL Dance Studio",
-  "site.welcome": "LL Dance Studio er en danseskole i Ulstrup med showdance for alle aldre – fra de mindste på Mini Cuties til elitehold, der stiller op til DM. Vores elitehold optager via audition. Undervisningen ledes af Line Lund Olesen med 15 års erfaring som danser og 10 år som underviser, sammen med et hold af dygtige trænere.",
+  "site.welcome": "LL Dance Studio er en danseskole i Ulstrup med showdance for alle aldre – fra de mindste på Mini Cuties til elitehold, der stiller op til DM. Vores elitehold optager via audition. Undervisningen ledes af Line Lund med 15 års erfaring som danser og 10 år som underviser, sammen med et hold af dygtige trænere.",
   "site.videoTitle": "Udforsk vores danseunivers",
   "site.appTitle": "Alt det praktiske – | i lommen",
   "site.appLead": "Dansere, forældre og trænere har hvert deres rum. Tilmelding, afbud, koreografi-videoer, holdets billeder, beskeder fra træneren, events og Stjerneshoppen – ét sted.",

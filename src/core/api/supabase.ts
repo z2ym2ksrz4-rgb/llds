@@ -74,6 +74,7 @@ export function supabaseApi(url: string, anonKey: string): Api {
     },
 
 
+    async setPhotoConsent(personId, ok) { const { error } = await sb.rpc("set_photo_consent", { p_person: personId, p_ok: ok }); fail(error); },
     async updateNotifyPrefs(prefs) {
       const pid = await myPersonId(); if (!pid) return;
       const { error } = await sb.from("person").update({ notify_prefs: prefs }).eq("id", pid); fail(error);

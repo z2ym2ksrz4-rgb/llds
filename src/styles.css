@@ -1178,3 +1178,8 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 /* MobilePay codes (Admin → Betalinger) */
 .paycode { display:grid; gap:8px; }
 .qrthumb { width:64px; height:64px; object-fit:contain; background:#fff; border-radius:8px; padding:3px; }
+
+/* photo consent (first login + Min profil) */
+.consent-list { display:grid; gap:8px; margin:10px 0; text-align:left; }
+.consent-row { display:flex; align-items:center; gap:12px; }
+.consent-row .seg2 { flex:none; }

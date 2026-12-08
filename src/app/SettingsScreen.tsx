@@ -1,3 +1,4 @@
+import { ConsentSection } from "@/domain/llds/components/Consent";
 import { ageOf } from "@/domain/llds/lib/time";
 import { ProfileSection } from "@/domain/llds/components/Profile";
 import { useState } from "react";
@@ -22,6 +23,7 @@ export function AccountSettings() {
       <header className="topbar"><h1 className="display">{t("more.profile")}</h1></header>
       {me && <div className="card"><strong>{me.person.first_name} {me.person.last_name}</strong><div className="tiny">{me.person.email} · {me.person.phone}</div></div>}
       <ProfileSection />
+      <ConsentSection />
 
       <label className="field"><span>{t("settings.language")}</span>
         <select value={s.language} onChange={(e) => { const l = e.target.value as Lang; s.set("language", l); void i18n.changeLanguage(l); }}>

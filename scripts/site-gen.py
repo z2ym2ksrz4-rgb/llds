@@ -768,7 +768,7 @@ SUPPORTP = f"""<h1 style="font-size:2.6rem">Hjælp</h1>
 <p><b>Jeg ser ikke koreografi-videoer.</b> På junior- og voksenhold er videoer kun for danserne selv.</p>
 <p><b>Betaling.</b> Hold, klippekort og shop betales med Vipps MobilePay til studiets nummer med den reference, du får vist. På telefonen åbner appen MobilePay direkte; på computeren scanner du en QR-kode. Når betalingen er registreret, får du en kvittering på mail.</p>
 <p><b>Slet min konto.</b> Mere → Indstillinger → Slet konto. Dine data slettes med det samme.</p>
-<h2>Kontakt</h2><p>Hold, priser og betaling: Line Lund Olesen, {E(C["phone"])}. Tekniske problemer: <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>"""
+<h2>Kontakt</h2><p>Hold, priser og betaling: Line Lund, {E(C["phone"])}. Tekniske problemer: <a href="mailto:{SUPPORT}">{SUPPORT}</a>.</p>"""
 
 write("privacy/index.html", plain("Privatlivspolitik – LL Dance Studio", PRIVACY, "Sådan behandler LL Dance Studio-appen dine data."))
 write("terms/index.html", plain("Vilkår – LL Dance Studio", TERMS, "Vilkår for brug af LL Dance Studio-appen."))

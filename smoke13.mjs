@@ -29,7 +29,7 @@ const notifs = await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock
 out.adminPunchNotif = notifs.some((n) => n.startsWith("punch:Nyt klippekort"));
 out.adminNotifs = notifs.slice(-4);
 // 4) admin: customize – move hero down, hide stats, add a box, pick login image
-await p.evaluate(() => { localStorage.setItem("llds_notif_asked", JSON.stringify({ at: Date.now() })); });
+await p.evaluate(() => { localStorage.setItem("llds_notif_asked", JSON.stringify({ at: Date.now() })); localStorage.setItem("llds_consent_later", JSON.stringify({ at: Date.now() })); });
 await p.click("[data-testid=avatar]"); await p.click("[data-testid=menu-signout]"); await p.waitForSelector("#email"); await login("admin@demo");
 await p.click("nav.tabbar >> text=Admin"); await p.click("text=Tilpas appen"); await p.waitForSelector("[data-testid=customize]");
 await p.click("[data-testid=cz-row-hero] button[aria-label='Flyt ned']"); await p.click("[data-testid=cz-vis-stats]");

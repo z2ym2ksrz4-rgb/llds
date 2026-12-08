@@ -1826,7 +1826,8 @@
     "email_exists": "E-mailen bruges allerede af en anden profil. Åbn den profil, eller flet de to.",
     "same_person": "Det er den samme profil.",
     "file_too_large": "Filen er for stor. Maks. 2 GB pr. fil.",
-    "upload_failed": "Filen kunne ikke lægges op. Tjek forbindelsen, og prøv igen."
+    "upload_failed": "Filen kunne ikke lægges op. Tjek forbindelsen, og prøv igen.",
+    "parent_decides": "Det er din forælder, der svarer på det."
   },
   "cal": {
     "eyebrow": "Kalender",
@@ -1968,5 +1969,16 @@
       "event": "Events og workshops",
       "season": "Hold og sæsonbetaling"
     }
+  },
+  "consent": {
+    "eyebrow": "Samtykke",
+    "title": "Billeder og video",
+    "body": "På holdene deler trænere og dansere billeder og videoer fra træning, shows og stævner. De kan kun ses inde i appen af holdet, forældre og trænere. Må I være med på billeder og videoer, der deles i appen?",
+    "yes": "Ja",
+    "no": "Nej",
+    "later": "Senere",
+    "change": "Du kan altid ændre svaret under Min profil. Samtykket gælder kun deling inde i appen.",
+    "answered": "Sidst besvaret {{date}}.",
+    "parentDecides": "Det er din forælder, der svarer på, om du må være med på billeder og videoer i appen."
   }
 }

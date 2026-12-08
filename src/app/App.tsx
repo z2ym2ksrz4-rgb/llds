@@ -14,6 +14,7 @@ import { Icon } from "@/domain/llds/components/Icons";
 import { Logo } from "@/domain/llds/components/Logo";
 import { Tour } from "@/domain/llds/components/Tour";
 import { NotifyPrompt } from "@/domain/llds/components/NotifyPrompt";
+import { ConsentPrompt } from "@/domain/llds/components/Consent";
 import { FeedbackPrompt } from "@/domain/llds/components/FeedbackPrompt";
 import { Welcome } from "@/domain/llds/components/Welcome";
 import { UpdateBanner } from "./UpdateBanner";
@@ -68,6 +69,7 @@ export default function App() {
       <main>{body}</main>
       {phase === "ready" && <Welcome />}
       {phase === "ready" && <Tour />}
+      {phase === "ready" && <ConsentPrompt />}
       {phase === "ready" && <NotifyPrompt />}
       {phase === "ready" && <FeedbackPrompt />}
       <UpdateBanner />

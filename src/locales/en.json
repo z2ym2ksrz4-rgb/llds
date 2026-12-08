@@ -1826,7 +1826,8 @@
     "email_exists": "That e-mail is already used by another profile. Open that profile, or merge the two.",
     "same_person": "That is the same profile.",
     "file_too_large": "The file is too large. Max 2 GB per file.",
-    "upload_failed": "The file could not be uploaded. Check your connection and try again."
+    "upload_failed": "The file could not be uploaded. Check your connection and try again.",
+    "parent_decides": "Your parent answers this."
   },
   "cal": {
     "eyebrow": "Calendar",
@@ -1968,5 +1969,16 @@
       "event": "Events and workshops",
       "season": "Teams and season payment"
     }
+  },
+  "consent": {
+    "eyebrow": "Consent",
+    "title": "Pictures and video",
+    "body": "On the teams, trainers and dancers share pictures and videos from training, shows and competitions. They can only be seen inside the app by the team, parents and trainers. May you appear in pictures and videos shared in the app?",
+    "yes": "Yes",
+    "no": "No",
+    "later": "Later",
+    "change": "You can change your answer at any time under My profile. The consent only covers sharing inside the app.",
+    "answered": "Last answered {{date}}.",
+    "parentDecides": "Your parent answers whether you may appear in pictures and videos in the app."
   }
 }

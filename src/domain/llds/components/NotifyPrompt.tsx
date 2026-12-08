@@ -4,6 +4,7 @@ import { api } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { registerPush } from "@/core/push";
 import { askBrowserPermission, notifyKindsFor } from "../lib/notify";
+import { consentPending, consentSnoozed } from "./Consent";
 
 /** First-login question: notifications on? Shown once the tour is finished/declined (or at once when the tour was already done). "Ikke nu" asks again next login. */
 const KEY = "llds_notif_asked";
@@ -19,6 +20,7 @@ export function NotifyPrompt() {
     if (asked) return;
     let tour: { state?: string } | null = null; try { tour = JSON.parse(localStorage.getItem("llds_tour") ?? "null"); } catch { /* ignore */ }
     const start = () => setShow(true);
+    if (consentPending(me) && !consentSnoozed()) { addEventListener("llds:consent-done", start); return () => removeEventListener("llds:consent-done", start); }   // one question at a time: consent first
     if (tour?.state) { const tm = setTimeout(start, 1200); return () => clearTimeout(tm); }
     addEventListener("llds:tour-done", start); return () => removeEventListener("llds:tour-done", start);
   }, [phase, me?.person.id, me?.person.notify_prefs?.asked, viewAs]); // eslint-disable-line react-hooks/exhaustive-deps
