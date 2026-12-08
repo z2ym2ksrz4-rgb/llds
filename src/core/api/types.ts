@@ -36,6 +36,8 @@ export type NotifyPrefs = { on?: boolean; kinds?: Record<string, boolean>; asked
 
 /** Admin-customised look of the app (Admin → Tilpas appen). Stored on school.appearance; readable without login (login image). */
 export type CustomBox = { id: string; title: string; body: string; image?: string | null; link?: string | null; linkLabel?: string | null; tab?: string | null };
+/** Room used by pictures and videos (Admin → App insights). */
+export type StorageUsage = { bytes: number; files: number; video_bytes: number; image_bytes: number; limit_bytes: number; mails_24h?: number; mail_limit_day?: number };
 export type Insights = {
   members: number; with_login: number; never_logged_in: number; live_24h: number; active_7d: number; active_30d: number; inactive_30d: number; pending: number; no_team: number;
   posts_30d: number; comments_30d: number; messages_30d: number; threads_30d: number; bookings_30d: number; absences_30d: number; feedback_total: number; feedback_unread: number;
@@ -491,6 +493,7 @@ export interface Api {
   // insights + feedback (0054)
   touchSeen(): Promise<void>;
   appInsights(): Promise<Insights>;
+  storageUsage(): Promise<StorageUsage>;
   sendFeedback(mood: Feedback["mood"], body: string, context: string): Promise<void>;
   listFeedback(): Promise<Feedback[]>;
   markFeedbackRead(id: string): Promise<void>;

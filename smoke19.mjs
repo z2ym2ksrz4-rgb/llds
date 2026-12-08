@@ -21,7 +21,7 @@ out.dancersAfter = await p.$$eval("[data-testid=remove-dancer]", (e) => e.length
 // 3. admin: insights page + feedback row + notification
 await p.click("nav.tabbar >> text=Hjem"); await p.click("[data-testid=avatar]"); await p.click("[data-testid=menu-signout]"); await p.waitForSelector("#email");
 await login("admin@demo");
-await p.click("nav.tabbar >> text=Admin"); await p.click(".item:has-text('App insights')"); await p.waitForSelector("[data-testid=insights-users]");
+await p.click("nav.tabbar >> text=Admin"); await p.click(".item:has-text('App insights')"); await p.waitForSelector("[data-testid=insights-users]"); out.storageCard = (await p.locator("[data-testid=insights-storage]").innerText()).includes("GB brugt af"); out.storageWarn = await p.locator("[data-testid=storage-warning]").count() === 1; out.mailCard = await p.locator("[data-testid=insights-mail]").count() === 1;
 out.tiles = await p.$$eval("[data-testid=insights-users] .tile6", (e) => e.length);
 out.feedbackRows = await p.$$eval("[data-testid=feedback-row]", (e) => e.length);
 out.feedbackText = (await p.textContent("[data-testid=insights-feedback]")).includes("ugeoverblik");

@@ -1570,7 +1570,15 @@
     "markRead": "Seen",
     "errors": "App errors",
     "errorsSub": "Errors the app has caught at users during the last 60 days.",
-    "errorsNone": "No errors recorded."
+    "errorsNone": "No errors recorded.",
+    "storage": "Room for pictures and video",
+    "storageUsed": "{{used}} GB used of {{limit}} GB",
+    "storageSplit": "{{files}} files · video {{video}} GB · pictures {{image}} GB",
+    "storageWarn": "More than 80% of the room is used. Clear out old videos or add more room.",
+    "storageCrit": "The room is almost used up. When it is full, nothing more can be uploaded.",
+    "storageNote": "Administrators get a notification at 80% and 95%. Traffic (playback and download, 250 GB a month) cannot be seen here; Supabase sends e-mail about that.",
+    "mailUsed": "{{n}} e-mails from the app in the last 24 hours (limit {{limit}} a day)",
+    "mailNote": "Counts receipts, invitations and important messages. Login codes also count towards the limit but cannot be seen here. Administrators get a notification at 80% and if e-mails are rejected."
   },
   "feedback": {
     "eyebrow": "Help us",

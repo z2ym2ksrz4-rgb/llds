@@ -101,6 +101,7 @@ export function supabaseApi(url: string, anonKey: string): Api {
     async addSiteTrainer(first, last) { const { data, error } = await sb.rpc("site_trainer_add", { p_first: first, p_last: last }); fail(error); return data as string; },
     async setSignupsOpen(open) { const { error } = await sb.rpc("set_signups_open", { p_open: open }); fail(error); },
     async myQuote(teamId, plan) { const { data, error } = await sb.rpc("my_quote", { p_team: teamId, p_plan: plan }); fail(error); return data as { before: number | null; discount_pct: number; amount: number | null; installments: number; fee: number; per_rate: number | null; note: string | null }; },
+    async storageUsage() { const { data, error } = await sb.rpc("storage_usage"); fail(error); return data as import("./types").StorageUsage; },
     async appInsights() { const { data, error } = await sb.rpc("app_insights"); fail(error); return data as Insights; },
     async sendFeedback(mood, body, context) { const { error } = await sb.from("feedback").insert({ school_id: await schoolId(), person_id: await myPersonId(), mood, body, context }); fail(error); },
     async listFeedback() { const { data, error } = await sb.from("feedback_view").select("*").order("created_at", { ascending: false }).limit(200); fail(error); return (data ?? []) as Feedback[]; },

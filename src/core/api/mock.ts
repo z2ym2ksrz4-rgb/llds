@@ -207,6 +207,7 @@ export const mockApi: Api = {
   async setSignupsOpen(open) { S.signupsOpen = open; save(); emit(); },
   async myQuote(teamId, plan) { const tm = S.teams.find((x) => x.id === teamId); const base = plan === "half" ? tm?.price_half ?? tm?.price_full ?? null : tm?.price_full ?? null; const n = plan === "rates2" ? 2 : plan === "rates4" ? 4 : plan === "rates10" ? 10 : 1; const fee = n > 1 ? 50 * n : 0; const amount = base == null ? null : base + fee; return { before: base, discount_pct: 0, amount, installments: n, fee, per_rate: amount != null && n > 1 ? Math.ceil(amount / n) : null, note: tm?.price_note ?? null }; },
   async touchSeen() { const me = meRow(); if (me) { me.last_seen_at = now(); save(); } },
+  async storageUsage() { const GB = 1024 ** 3; return { bytes: Math.round(82.4 * GB), files: 412, video_bytes: Math.round(79.1 * GB), image_bytes: Math.round(3.3 * GB), limit_bytes: 100 * GB, mails_24h: 12, mail_limit_day: 100 }; },
   async appInsights(): Promise<Insights> {
     const ap = S.persons.filter((p) => p.status === "approved"); const login = ap.filter((p) => p.user_id);
     const ms = (iso?: string | null) => (iso ? Date.now() - new Date(iso).getTime() : Infinity);

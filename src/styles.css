@@ -1183,3 +1183,10 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .consent-list { display:grid; gap:8px; margin:10px 0; text-align:left; }
 .consent-row { display:flex; align-items:center; gap:12px; }
 .consent-row .seg2 { flex:none; }
+
+/* storage usage (Admin → App insights) */
+.usage { display:grid; gap:6px; }
+.usagebar { height:8px; border-radius:999px; background:var(--line2, #33302a); overflow:hidden; }
+.usagebar i { display:block; height:100%; border-radius:999px; background:var(--gold, #c9a24a); }
+.usage.warn .usagebar i { background:#d9a441; } .usage.crit .usagebar i { background:var(--rose, #b8485a); }
+.usage.crit { border-color:var(--rose, #b8485a); }

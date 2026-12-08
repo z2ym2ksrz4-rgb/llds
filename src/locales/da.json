@@ -1570,7 +1570,15 @@
     "markRead": "Set",
     "errors": "Fejl i appen",
     "errorsSub": "Fejl, som appen selv har opfanget hos brugerne de sidste 60 dage.",
-    "errorsNone": "Ingen fejl registreret."
+    "errorsNone": "Ingen fejl registreret.",
+    "storage": "Plads til billeder og video",
+    "storageUsed": "{{used}} GB brugt af {{limit}} GB",
+    "storageSplit": "{{files}} filer · video {{video}} GB · billeder {{image}} GB",
+    "storageWarn": "Over 80 % af pladsen er brugt. Ryd op i gamle videoer, eller udvid pladsen.",
+    "storageCrit": "Pladsen er næsten brugt op. Når den er fuld, kan der ikke lægges mere op.",
+    "storageNote": "Administratorer får en notifikation ved 80 % og 95 %. Trafikken (afspilning og download, 250 GB om måneden) kan ikke ses her; den varsler Supabase om på mail.",
+    "mailUsed": "{{n}} mails fra appen det seneste døgn (grænse {{limit}} om dagen)",
+    "mailNote": "Tæller kvitteringer, invitationer og vigtige beskeder. Login-koder tæller også med i grænsen, men kan ikke ses her. Administratorer får en notifikation ved 80 %, og hvis mails bliver afvist."
   },
   "feedback": {
     "eyebrow": "Hjælp os",
