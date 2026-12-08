@@ -339,7 +339,7 @@ export interface Api {
   listFolders(teamId: string): Promise<Folder[]>;
   createFolder(teamId: string, name: string, staffOnly: boolean): Promise<void>;
   listMedia(folderId: string): Promise<MediaItem[]>;
-  uploadMedia(folderId: string, files: File[]): Promise<void>;
+  uploadMedia(folderId: string, files: File[], onProgress?: (sentBytes: number, totalBytes: number) => void): Promise<void>;
   deleteMedia(id: string): Promise<void>;
   /** staff: order of images in a folder (ids in display order) */
   setMediaOrder(folderId: string, ids: string[]): Promise<void>;
@@ -347,7 +347,7 @@ export interface Api {
   setTeamCover(teamId: string, storagePath: string | null): Promise<void>;
   /* choreography */
   listVideos(teamId: string): Promise<Video[]>;
-  uploadVideo(teamId: string, title: string, file: File, notes?: string | null): Promise<void>;
+  uploadVideo(teamId: string, title: string, file: File, notes?: string | null, onProgress?: (sentBytes: number, totalBytes: number) => void): Promise<void>;
   updateVideo(id: string, patch: { title?: string; formations?: Formation[]; notes?: string | null }): Promise<void>;
   deleteVideo(id: string): Promise<void>;
   /* trainer notes */

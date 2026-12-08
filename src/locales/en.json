@@ -816,7 +816,11 @@
     "makeCover": "Use as front photo",
     "coverSet": "Front photo changed",
     "moveFirst": "Move first",
-    "moved": "Order saved"
+    "moved": "Order saved",
+    "uploadingPct": "Uploading {{n}} files… {{pct}}%",
+    "tooBig": "One file is too large (max {{gb}} GB per file) and was skipped.",
+    "uploadHint": "Pictures and videos, up to {{gb}} GB per file. Keep the app open while large videos upload.",
+    "deleted": "Deleted"
   },
   "choreo": {
     "upload": "New video",
@@ -853,8 +857,8 @@
     "addNotes": "Add notes",
     "notesPh": "Counts, what to practise, who starts where …",
     "formationsIntro": "Formations belong to the choreography videos. Pick a video to see or edit its formations.",
-    "tooBig": "The video is too large (max {{mb}} MB). Trim it or record at a lower resolution.",
-    "maxSize": "Max {{mb}} MB per video."
+    "tooBig": "The video is too large (max {{gb}} GB). Trim it or record in a lower resolution.",
+    "maxSize": "Max {{gb}} GB per video. Keep the app open while it uploads."
   },
   "notes": {
     "title": "Notes",
@@ -1819,7 +1823,9 @@
     "too_long": "The period can be at most 120 days.",
     "both_have_login": "Both profiles have a login, so they cannot be merged. Deactivate one instead.",
     "email_exists": "That e-mail is already used by another profile. Open that profile, or merge the two.",
-    "same_person": "That is the same profile."
+    "same_person": "That is the same profile.",
+    "file_too_large": "The file is too large. Max 2 GB per file.",
+    "upload_failed": "The file could not be uploaded. Check your connection and try again."
   },
   "cal": {
     "eyebrow": "Calendar",

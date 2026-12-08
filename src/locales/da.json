@@ -816,7 +816,11 @@
     "makeCover": "Brug som forsidebillede",
     "coverSet": "Forsidebilledet er skiftet",
     "moveFirst": "Flyt først",
-    "moved": "Rækkefølgen er gemt"
+    "moved": "Rækkefølgen er gemt",
+    "uploadingPct": "Lægger {{n}} filer op… {{pct}} %",
+    "tooBig": "En fil er for stor (maks. {{gb}} GB pr. fil) og blev sprunget over.",
+    "uploadHint": "Billeder og videoer, op til {{gb}} GB pr. fil. Hold appen åben, mens store videoer lægges op.",
+    "deleted": "Slettet"
   },
   "choreo": {
     "upload": "Ny video",
@@ -853,8 +857,8 @@
     "addNotes": "Skriv noter",
     "notesPh": "Tællinger, hvad der skal øves, hvem der starter hvor …",
     "formationsIntro": "Formationerne hører til koreografi-videoerne. Vælg en video for at se eller redigere dens formationer.",
-    "tooBig": "Videoen er for stor (maks. {{mb}} MB). Klip den kortere eller optag i lavere opløsning.",
-    "maxSize": "Maks. {{mb}} MB pr. video."
+    "tooBig": "Videoen er for stor (maks. {{gb}} GB). Klip den kortere eller optag i lavere opløsning.",
+    "maxSize": "Maks. {{gb}} GB pr. video. Hold appen åben, mens den lægges op."
   },
   "notes": {
     "title": "Noter",
@@ -1819,7 +1823,9 @@
     "too_long": "Perioden må højst være 120 dage.",
     "both_have_login": "Begge profiler har et login, så de kan ikke flettes. Deaktivér den ene i stedet.",
     "email_exists": "E-mailen bruges allerede af en anden profil. Åbn den profil, eller flet de to.",
-    "same_person": "Det er den samme profil."
+    "same_person": "Det er den samme profil.",
+    "file_too_large": "Filen er for stor. Maks. 2 GB pr. fil.",
+    "upload_failed": "Filen kunne ikke lægges op. Tjek forbindelsen, og prøv igen."
   },
   "cal": {
     "eyebrow": "Kalender",

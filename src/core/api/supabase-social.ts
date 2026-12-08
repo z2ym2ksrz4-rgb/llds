@@ -3,6 +3,7 @@ import type { MessageComment, Audience, Channel, Comment, Folder, Formation, For
 import { downscaleImage } from "./image";
 
 type Fail = (e: { message: string } | null) => void;
+import { RESUMABLE_FROM_BYTES, type UploadProgress } from "./limits";
 const BUCKET = "media";
 const SIGN_TTL = 60 * 60; // 1 h; the app re-lists on every open
 
@@ -20,9 +21,31 @@ export function supabaseSocial(sb: SupabaseClient, fail: Fail, schoolId: () => P
     for (const r of data ?? []) if (r.path && r.signedUrl) out[r.path] = r.signedUrl;
     return out;
   }
-  async function upload(path: string, file: File | Blob, contentType?: string) {
-    const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: contentType ?? (file as File).type, upsert: false });
-    fail(error);
+  async function upload(path: string, file: File | Blob, contentType?: string, onProgress?: UploadProgress) {
+    const type = contentType ?? (file as File).type ?? "application/octet-stream";
+    if (file.size <= RESUMABLE_FROM_BYTES) {
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: type, upsert: false });
+      fail(error); onProgress?.(file.size, file.size); return;
+    }
+    // large file (a phone video): resumable upload in 6 MB pieces with retries
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error("not signed in");
+    const cfg = sb as unknown as { supabaseUrl: string; supabaseKey: string };
+    const { Upload } = await import("tus-js-client");
+    await new Promise<void>((resolve, reject) => {
+      const up = new Upload(file, {
+        endpoint: `${cfg.supabaseUrl}/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: { authorization: `Bearer ${session.access_token}`, apikey: cfg.supabaseKey, "x-upsert": "false" },
+        uploadDataDuringCreation: true, removeFingerprintOnSuccess: true,
+        metadata: { bucketName: BUCKET, objectName: path, contentType: type, cacheControl: "3600" },
+        chunkSize: 6 * 1024 * 1024,
+        onError: (e) => reject(new Error(/413|exceeded|too large/i.test(String(e)) ? "file too large" : "upload failed")),
+        onProgress: (sent, total) => onProgress?.(sent, total),
+        onSuccess: () => resolve(),
+      });
+      up.start();
+    });
   }
 
   return {
@@ -96,12 +119,15 @@ export function supabaseSocial(sb: SupabaseClient, fail: Fail, schoolId: () => P
     },
     async setMediaOrder(folderId: string, ids: string[]) { for (let i = 0; i < ids.length; i++) { const { error } = await sb.from("media").update({ sort: i }).eq("id", ids[i]).eq("folder_id", folderId); fail(error); } },
     async setTeamCover(teamId: string, storagePath: string | null) { const { error } = await sb.from("team").update({ cover_path: storagePath }).eq("id", teamId); fail(error); },
-    async uploadMedia(folderId: string, files: File[]) {
+    async uploadMedia(folderId: string, files: File[], onProgress?: UploadProgress) {
       const pid = await myPersonId();
+      const total = files.reduce((n, f) => n + f.size, 0); let before = 0;
       for (const f of files) {
         const isVideo = f.type.startsWith("video/");
         const path = `${schoolSlug}/folders/${folderId}/${uid()}.${isVideo ? ext(f) : "jpg"}`;
-        if (isVideo) await upload(path, f); else await upload(path, await downscaleImage(f, 1600), "image/jpeg");
+        const part: UploadProgress = (sent, size) => onProgress?.(before + (size ? (sent / size) * f.size : 0), total);
+        if (isVideo) await upload(path, f, undefined, part); else await upload(path, await downscaleImage(f, 1600), "image/jpeg");
+        before += f.size; onProgress?.(before, total);
         const { error } = await sb.from("media").insert({ folder_id: folderId, uploader_id: pid, storage_path: path, kind: isVideo ? "video" : "image" }); fail(error);
       }
     },
@@ -116,9 +142,9 @@ export function supabaseSocial(sb: SupabaseClient, fail: Fail, schoolId: () => P
       const rows = (data ?? []) as Video[]; const urls = await sign(rows.map((v) => v.storage_path));
       return rows.map((v) => ({ ...v, url: urls[v.storage_path] ?? "", formations: (v.formations ?? []) as Formation[] }));
     },
-    async uploadVideo(teamId: string, title: string, file: File, notes?: string | null) {
+    async uploadVideo(teamId: string, title: string, file: File, notes?: string | null, onProgress?: UploadProgress) {
       const path = `${schoolSlug}/videos/${teamId}/${uid()}.${ext(file)}`;
-      await upload(path, file);
+      await upload(path, file, undefined, onProgress);
       const { error } = await sb.from("video").insert({ team_id: teamId, uploader_id: await myPersonId(), title, storage_path: path, notes: notes || null }); fail(error);
     },
     async updateVideo(id: string, patch: { title?: string; formations?: Formation[]; notes?: string | null }) { const { error } = await sb.from("video").update(patch).eq("id", id); fail(error); },

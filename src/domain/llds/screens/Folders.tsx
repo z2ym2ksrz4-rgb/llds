@@ -4,6 +4,8 @@ import { api, type Folder, type MediaItem } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { Sheet } from "../components/Sheet";
 import { ago } from "../lib/time";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_GB } from "@/core/api/limits";
+import { humanize } from "@/core/errors";
 
 /** Team folders: photos and clips, private to the team (and its parents). Staff-only folders for trainers. */
 export function Folders({ teamId, staff, onBack, toast }: { teamId: string; staff: boolean; onBack: () => void; toast: (m: string) => void }) {
@@ -50,16 +52,20 @@ function FolderView({ folder, staff, canUpload, onBack, toast }: { folder: Folde
   useEffect(() => { void load(); }, [load]);
   const upload = async (files: File[]) => {
     if (!files.length) return;
-    setBusy(t("folders.uploading", { n: files.length }));
-    try { await api.uploadMedia(folder.id, files); toast(t("folders.uploaded", { n: files.length })); void load(); }
-    catch (e) { toast((e as Error).message); } finally { setBusy(null); }
+    const ok = files.filter((x) => x.size <= MAX_UPLOAD_BYTES);
+    if (ok.length < files.length) toast(t("folders.tooBig", { gb: MAX_UPLOAD_GB }));
+    if (!ok.length) return;
+    setBusy(t("folders.uploading", { n: ok.length }));
+    try { await api.uploadMedia(folder.id, ok, (sent, total) => setBusy(t("folders.uploadingPct", { n: ok.length, pct: total ? Math.min(99, Math.round((sent / total) * 100)) : 0 }))); toast(t("folders.uploaded", { n: ok.length })); void load(); }
+    catch (e) { toast(humanize(String((e as Error).message ?? e))); } finally { setBusy(null); }
   };
   return (
     <section className="screen">
       <button className="linklike" onClick={onBack}>‹ {t("team.folders")}</button>
       <header className="topbar"><h1 className="display">{folder.name}</h1>{canUpload && <button className="ghost small" onClick={() => fileRef.current?.click()}>+ {t("folders.upload")}</button>}</header>
       <input ref={fileRef} id="media-files" type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { void upload(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
-      {busy && <p className="small gold">{busy}</p>}
+      {busy && <p className="small gold" role="status" data-testid="upload-status">{busy}</p>}
+      {canUpload && !busy && <p className="tiny muted" style={{ margin: 0 }} data-testid="upload-hint">{t("folders.uploadHint", { gb: MAX_UPLOAD_GB })}</p>}
       <div className="media-grid n3">
         {items.map((m) => <button key={m.id} className="media" onClick={() => setView(m)} data-testid="media">{m.kind === "video" ? <video src={m.url} muted playsInline /> : <img src={m.url} alt="" loading="lazy" />}</button>)}
       </div>
@@ -79,7 +85,7 @@ function FolderView({ folder, staff, canUpload, onBack, toast }: { folder: Folde
               </div>
             )}
             <div className="row"><a className="ghost small" href={view.url} download target="_blank" rel="noreferrer">{t("folders.download")}</a>
-              {(staff || view.uploader_id === me.person.id) && <button className="ghost small danger" onClick={async () => { await api.deleteMedia(view.id); setView(null); void load(); }}>{t("common.delete")}</button>}</div>
+              {(staff || view.uploader_id === me.person.id) && <button className="ghost small danger" data-testid="media-delete" onClick={async () => { await api.deleteMedia(view.id); setView(null); toast(t("folders.deleted")); void load(); }}>{t("common.delete")}</button>}</div>
           </div>
         </div>
       )}
