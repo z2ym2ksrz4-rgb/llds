@@ -1190,3 +1190,10 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .usagebar i { display:block; height:100%; border-radius:999px; background:var(--gold, #c9a24a); }
 .usage.warn .usagebar i { background:#d9a441; } .usage.crit .usagebar i { background:var(--rose, #b8485a); }
 .usage.crit { border-color:var(--rose, #b8485a); }
+
+/* calendar: on a day with a holiday notice and/or events above the grid (or in a phone browser with tall toolbars) the grid was
+   squeezed to a sliver. It now keeps a usable height, and the screen itself scrolls when everything cannot fit. */
+.screen.rooms { overflow-x:hidden; overflow-y:auto; }
+.screen.rooms .calwrap { flex:1 1 0; min-height:min(64dvh, 360px); }
+.screen.rooms > :not(.calwrap) { flex-shrink:0; }
+.weekhead { box-shadow:0 -8px 0 #0e0d0c; }   /* nothing peeks out above the sticky day header */
