@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api, type Me, type Role, type Team } from "@/core/api";
+import { api, setViewer, type Me, type Role, type Team } from "@/core/api";
 import { registerPush } from "@/core/push";
 import appConfig from "../../../app.config.json";
 
@@ -164,3 +164,6 @@ export const useAuth = create<Store>((set, get) => ({
     return me.teams.filter((t) => ids.has(t.id));
   },
 }));
+
+/* hidden teams: the data layer filters for the person the app is showing (also in "Vis appen som") */
+setViewer(() => useAuth.getState().me);

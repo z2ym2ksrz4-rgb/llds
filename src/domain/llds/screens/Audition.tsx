@@ -32,7 +32,11 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
   useEffect(() => { void load(); }, [load]);
   const saveBrief = async () => { await api.auditionSetBrief(team.id, video.trim() || null, text.trim() || null, eventId || null); toast(t("audition.briefSaved")); };
   const sendBrief = async () => { setBusy(true); try { await api.auditionSetBrief(team.id, video.trim() || null, text.trim() || null, eventId || null); const n = await api.auditionSendBrief(team.id); setSentAt(new Date().toISOString()); toast(t("audition.briefSent", { n })); setBriefOpen(false); await load(); } finally { setBusy(false); } };
-  const sendResults = async () => { setBusy(true); try { const n = await api.auditionSendResults(team.id); toast(t("audition.resultsSent", { n })); await load(); } finally { setBusy(false); } };
+  const isAdmin = useAuth((x) => !!x.me?.person.is_admin); const refreshMe = useAuth((x) => x.refresh);
+  const [publishToo, setPublishToo] = useState(true);   // "Offentliggør holdet samtidig" – only an administrator can publish
+  const sendResults = async () => { setBusy(true); try { const n = await api.auditionSendResults(team.id); let msg = t("audition.resultsSent", { n });
+    if (team.hidden && isAdmin && publishToo) { await api.setTeamHidden(team.id, false); await refreshMe(); msg = t("hidden.resultsPublished", { n, team: team.name }); }
+    toast(msg); await load(); } finally { setBusy(false); } };
   const upload = async (f: File | null) => { if (!f) return; setBusy(true); try { setVideo(await api.uploadAuditionVideo(team.id, f)); toast(t("audition.videoUploaded")); } finally { setBusy(false); } };
   const counts = (st: AuditionStatus) => cands.filter((c) => c.status === st).length;
   const pendingResults = cands.filter((c) => ["selected", "waitlist", "declined"].includes(c.status) && !c.results_sent_at).length;
@@ -76,6 +80,8 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
           {!cands.length && <p className="muted">{t("audition.noCandidates")}</p>}
         </div>
         <button className="cta" style={{ marginTop: 10 }} disabled={busy || !pendingResults} data-testid="audition-send-results" onClick={() => void sendResults()}>{t("audition.sendResults", { n: pendingResults })}</button>
+        {team.hidden && isAdmin && <label className="check" style={{ marginTop: 10 }} data-testid="audition-publish-too"><input type="checkbox" checked={publishToo} onChange={(e) => setPublishToo(e.target.checked)} /> <span>{t("hidden.publishToo")}<small className="tiny muted" style={{ display: "block" }}>{t("hidden.publishTooHint")}</small></span></label>}
+        {team.hidden && !isAdmin && <p className="tiny" data-testid="audition-stays-hidden">{t("hidden.staysHidden")}</p>}
         <p className="tiny muted">{t("audition.sendResultsHint")}</p>
       </div>
 

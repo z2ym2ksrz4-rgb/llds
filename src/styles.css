@@ -1197,3 +1197,23 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .screen.rooms .calwrap { flex:1 1 0; min-height:min(64dvh, 360px); }
 .screen.rooms > :not(.calwrap) { flex-shrink:0; }
 .weekhead { box-shadow:0 -8px 0 #0e0d0c; }   /* nothing peeks out above the sticky day header */
+
+/* ---- hidden teams (audition mode): locked panel for dancers/parents, banner for the trainers who can see inside ---- */
+.lockcard { margin:18px 0 0; padding:30px 22px 24px; border:1px solid rgba(201,162,74,.28); border-radius:18px; background:color-mix(in srgb, #0d0d0f 82%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); text-align:center; display:grid; gap:10px; justify-items:center; }
+.lockcard h2 { margin:0; font-size:1.7rem; } .lockcard p { margin:0; max-width:46ch; line-height:1.5; }
+.lockmark { width:58px; height:58px; border-radius:50%; display:grid; place-content:center; color:var(--gold2); border:1px solid rgba(201,162,74,.45); background:rgba(201,162,74,.08); }
+.lockmark.small { width:36px; height:36px; flex:none; }
+.lockacts { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px; width:100%; }
+.lockacts .cta { flex:1 1 100%; } .lockacts .ghost { flex:1 1 140px; min-height:44px; border-radius:12px; padding:0 14px; font:inherit; cursor:pointer; }
+.hiddenbar { display:flex; gap:12px; align-items:flex-start; margin:12px 0 4px; padding:14px 14px 12px; border-radius:14px; border:1px solid rgba(201,162,74,.5); background:linear-gradient(180deg, rgba(201,162,74,.13), rgba(201,162,74,.05)); }
+.hiddenbar b { color:var(--gold2); letter-spacing:.02em; } .hiddenbar p { margin:3px 0 8px; color:var(--fg); line-height:1.45; }
+.hiddenbar .ghost.small, .hiddenbar .cta.small { min-height:40px; padding:0 14px; border-radius:10px; font:inherit; font-size:.9rem; cursor:pointer; }
+.hiddenbar .ghost.small { border-color:rgba(201,162,74,.55); color:var(--gold2); }
+.hiddenask .row { display:flex; gap:8px; flex-wrap:wrap; }
+.lockchip { display:inline-flex; align-items:center; gap:4px; margin-left:8px; padding:2px 8px; border-radius:999px; border:1px solid rgba(201,162,74,.5); color:var(--gold2); font:500 .75rem/1.4 inherit; letter-spacing:.06em; text-transform:uppercase; vertical-align:middle; white-space:nowrap; }
+.teamgroups .chip svg { margin-right:5px; vertical-align:-1px; }
+.tiny.err { color:var(--rose, #b8485a); }
+/* a room taken by a hidden team's training: time only, never a name – and not a button */
+.cal .ev.busy { background:repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, rgba(255,255,255,.015) 6px 12px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); cursor:default; }
+.cal .ev.busy b { font-weight:400; display:flex; align-items:center; gap:4px; }
+.item.busyrow { cursor:default; color:var(--muted); } .item.busyrow b { font-weight:400; display:inline-flex; align-items:center; gap:5px; }

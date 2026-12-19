@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type MediaItem, type Team } from "@/core/api";
+import { teamShut } from "@/core/api";
 import { useAuth } from "@/core/auth";
 import { useNav } from "@/core/nav";
 import { catalogFor, catalogUrl, resolveImage } from "../lib/catalog";
@@ -30,7 +31,7 @@ export function TeamCarousel() {
     const seed = Math.floor(Date.now() / 864e5); // new random pick every day
     const ids = new Set<string>();
     for (const m of me.memberships) if (m.person_id === me.person.id || (me.children.some((c) => c.id === m.person_id) && m.role === "dancer")) ids.add(m.team_id);
-    const teams = me.teams.filter((x) => ids.has(x.id));
+    const teams = me.teams.filter((x) => ids.has(x.id) && !teamShut(me, x.id));   // a hidden team shows nothing, not even pictures
     const all = teams.flatMap((team) => teamSlides(team, seed).map((url) => ({ team, url, child: me.children.find((c) => me.memberships.some((m) => m.person_id === c.id && m.team_id === team.id && m.role === "dancer")) })));
     const seen = new Set<string>(); const distinct = all.filter((x) => { if (seen.has(x.url)) return false; seen.add(x.url); return true; });
     return distinct.length >= 3 ? distinct : [];   // P3.8: the band only earns its place with three different pictures

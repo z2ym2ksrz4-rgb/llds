@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/core/auth";
 import type { Team } from "@/core/api";
+import { LockIcon } from "./HiddenTeam";
 
 /** Team switcher at the top of "Mit hold": every team the person can open, grouped by WHY they can – trainer on, assistant on,
  *  dancer on, parent of <child>. One tap switches; no hidden sheet. Admins without roles get every team in one scrollable row. */
@@ -39,13 +40,13 @@ export function TeamPicker({ ownOnly = false }: { ownOnly?: boolean } = {}) {
     <div className={"teampick compact" + (open ? " open" : "")} data-tour="teampick" data-testid="teampick">
       <button type="button" className="teampick-head" onClick={() => total > 1 && setOpen((o) => !o)} aria-expanded={open} disabled={total <= 1}>
         <span className="grow"><span className="eyebrow">{viewing.isChild ? t("team.childsTeam", { name: me.children.find((c) => c.id === viewing.personId)?.first_name }) : t("team.myTeam")}{roleLabel ? <span className="rl"> · {roleLabel}</span> : null}</span>
-          <strong>{current?.name ?? t("team.none")}</strong></span>
+          <strong>{current?.name ?? t("team.none")}{current?.hidden ? <span className="lockchip" data-testid="teampick-hidden" title={t("hidden.chip")}><LockIcon size={13} /> {t("hidden.chip")}</span> : null}</strong></span>
         {total > 1 && <span className="caret">{open ? "⌃" : "⌄"}</span>}
       </button>
       {open && total > 1 && <div className="teamgroups">
         {groups.map((g) => (
           <div key={g.key} className="tg"><span className="tiny lbl">{g.label}</span>
-            <div className="chips tight wrap">{g.teams.map((x) => <button key={x.id} type="button" className={"chip small" + (x.id === teamId && g.personId === viewing.personId ? " on" : "")} onClick={() => { pickTeam(g, x.id); setOpen(false); }}>{x.name}</button>)}</div>
+            <div className="chips tight wrap">{g.teams.map((x) => <button key={x.id} type="button" className={"chip small" + (x.id === teamId && g.personId === viewing.personId ? " on" : "")} onClick={() => { pickTeam(g, x.id); setOpen(false); }}>{x.hidden ? <LockIcon size={12} /> : null}{x.name}</button>)}</div>
           </div>
         ))}
       </div>}

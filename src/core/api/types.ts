@@ -82,6 +82,7 @@ export type Team = {
   price_full?: number | null; price_half?: number | null; price_signup?: number | null; price_note?: string | null; installments_allowed?: boolean;
   admission?: "open" | "tryout" | "audition";   // how dancers get on the team (badge on website + app)
   admission_note?: string | null;
+  hidden?: boolean;               // audition mode: only the team's trainers and administrators see inside the team (0086)
   audition_open?: boolean;       // admin has opened auditions for this team – until then nothing about audition is shown
   signup_open?: boolean;         // false = visible but cannot be joined (season break / team not opened yet)
   audition_video_url?: string | null; audition_text?: string | null; audition_event_id?: string | null; audition_sent_at?: string | null; audition_round?: number;
@@ -178,6 +179,7 @@ export type InviteInput = { first_name: string; last_name: string; email: string
 /* ---------------- phase 2: schedule, rooms, bookings, absence, attendance ---------------- */
 export type Room = { id: string; name: string; sort: number };
 
+export type Busy = { room_id: string; starts_at: string; ends_at: string };
 export type Session = {
   id: string;
   team_id: string | null;
@@ -232,6 +234,10 @@ export interface Api {
   /* rooms & schedule */
   listRooms(): Promise<Room[]>;
   listSessions(fromIso: string, toIso: string): Promise<Session[]>;
+  /** rooms taken by trainings I am not allowed to see (hidden teams): time and room only */
+  listBusy(fromIso: string, toIso: string): Promise<Busy[]>;
+  /** admin: put a team in audition mode (hidden) or publish it again */
+  setTeamHidden(teamId: string, hidden: boolean): Promise<void>;
   getSession(id: string): Promise<Session | null>;
   createSession(input: SessionInput): Promise<void>;
   updateSession(id: string, patch: Partial<SessionInput> & { lesson_plan?: string | null; cancelled?: boolean; cancel_note?: string | null; substitute_wanted?: boolean; substitute_id?: string | null; lesson_plan_read_at?: string | null }, scope?: "one" | "future", opts?: { skipIds?: string[] }): Promise<void>;

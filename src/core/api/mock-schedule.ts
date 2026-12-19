@@ -1,5 +1,5 @@
 import { shiftOccurrence } from "./schedule-util";
-import type { Absence, Booking, Member, Membership, Person, PersonStatus, Role, Room, RosterEntry, Session, SessionInput, Team, TeamInput } from "./types";
+import type { Absence, Booking, Busy, Member, Membership, Person, PersonStatus, Role, Room, RosterEntry, Session, SessionInput, Team, TeamInput } from "./types";
 
 /** Phase-2 half of the mock. Seeds this week's schedule from the season plan (Mon–Thu, two rooms). */
 export type SchedState = {
@@ -153,7 +153,9 @@ export function scheduleOps(get: () => { S: SchedState; persons: Person[]; membe
       const g = get(); const t: Team = { id: "team-" + id(), name: i.name, style: i.style ?? null, category: i.category ?? "mixed", level: i.level ?? null, closed: !!i.closed, parents_see_video: i.parents_see_video ?? (i.category === "mini" || i.category === "kids"), punch_card_open: !!i.punch_card_open, color: i.color ?? null, sort: g.teams.length };
       g.teams.push(t); g.save(); g.emit(); return t;
     },
-    async updateTeam(tid: string, patch: TeamInput) { const g = get(); const t = g.teams.find((x) => x.id === tid); if (t) Object.assign(t, patch); g.save(); g.emit(); },
+    async updateTeam(tid: string, patch: TeamInput) { const g = get(); const t = g.teams.find((x) => x.id === tid); if (t) { const was = !!t.audition_open; Object.assign(t, patch); if (t.admission === "audition" && t.audition_open && !was) t.hidden = true; } g.save(); g.emit(); },
+    async listBusy() { return [] as Busy[]; },   // the mock reads everything; the guard layer turns hidden teams' trainings into busy slots
+    async setTeamHidden(tid: string, hidden: boolean) { const g = get(); const t = g.teams.find((x) => x.id === tid); if (t) t.hidden = hidden; g.save(); g.emit(); },
     async setTeamImage(tid: string, kind: "cover" | "about", ref: string) { const g = get(); const t = g.teams.find((x) => x.id === tid); if (t) { if (kind === "cover") { t.cover_url = ref; t.focus = null; } else t.about_url = ref; } g.save(); g.emit(); },
     async setTeamGallery(tid: string, refs: string[]) { const g = get(); const t = g.teams.find((x) => x.id === tid); if (t) t.gallery = refs; g.save(); g.emit(); },
     async listMembers(): Promise<Member[]> {

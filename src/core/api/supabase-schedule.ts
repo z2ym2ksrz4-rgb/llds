@@ -1,7 +1,7 @@
 import { shiftOccurrence } from "./schedule-util";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { downscaleImage } from "./image";
-import type { Closure, Absence, Booking, Member, Membership, Person, PersonStatus, Role, Room, RosterEntry, Session, SessionInput, Team, TeamInput } from "./types";
+import type { Busy, Closure, Absence, Booking, Member, Membership, Person, PersonStatus, Role, Room, RosterEntry, Session, SessionInput, Team, TeamInput } from "./types";
 
 type Fail = (e: { message: string } | null) => void;
 
@@ -84,6 +84,8 @@ export function supabaseSchedule(sb: SupabaseClient, fail: Fail, schoolId: () =>
       const { data, error } = await sb.from("team").insert({ school_id: await schoolId(), ...i, parents_see_video: i.parents_see_video ?? (i.category === "mini" || i.category === "kids") }).select("*").single(); fail(error); return data as Team;
     },
     async updateTeam(id: string, patch: TeamInput) { const { error } = await sb.from("team").update(patch).eq("id", id); fail(error); },
+    async listBusy(from: string, to: string) { const { data, error } = await sb.rpc("busy_slots", { p_from: from, p_to: to }); fail(error); return (data ?? []) as Busy[]; },
+    async setTeamHidden(teamId: string, hidden: boolean) { const { error } = await sb.rpc("set_team_hidden", { p_team: teamId, p_hidden: hidden }); fail(error); },
     async setTeamImage(teamId: string, kind: "cover" | "about", ref: string) { const { error } = await sb.rpc("set_team_image", { p_team: teamId, p_kind: kind, p_ref: ref }); fail(error); },
     async setTeamGallery(teamId: string, refs: string[]) { const { error } = await sb.rpc("set_team_gallery", { p_team: teamId, p_refs: refs }); fail(error); },
     async listMembers(): Promise<Member[]> {

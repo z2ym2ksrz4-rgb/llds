@@ -1988,5 +1988,30 @@
     "change": "Du kan altid ændre svaret under Min profil. Samtykket gælder kun deling inde i appen.",
     "answered": "Sidst besvaret {{date}}.",
     "parentDecides": "Det er din forælder, der svarer på, om du må være med på billeder og videoer i appen."
+  },
+  "hidden": {
+    "eyebrow": "Audition",
+    "chip": "Skjult",
+    "lockedTitle": "Holdet er skjult",
+    "lockedBody": "Der er audition til {{team}}. Indtil danseskolen offentliggør holdet, kan kun holdets trænere se holdets side – dansere, træninger, beskeder, musik, billeder og video.",
+    "lockedStill": "Du kan stadig tilmelde dig audition, hold og events og booke sal. Du får besked, når holdet åbner igen.",
+    "join": "Tilmeld audition eller hold",
+    "calendar": "Kalender og sale",
+    "events": "Events",
+    "barTitle": "Holdet er skjult",
+    "barStaff": "Kun du, holdets øvrige trænere og administratoren kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video – før administratoren offentliggør holdet.",
+    "barAdmin": "Kun holdets trænere og administratorer kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video – før du offentliggør det.",
+    "publish": "Offentliggør holdet",
+    "publishAsk": "Offentliggør {{team}}? Holdets dansere og forældre kan med det samme se holdsiden, danserlisten, træningerne, beskeder, musik og video.",
+    "publishConfirm": "Ja, offentliggør",
+    "published": "{{team}} er offentliggjort",
+    "publishToo": "Offentliggør holdet samtidig",
+    "publishTooHint": "De udtagne får deres personlige besked, og holdet åbner, så de kan se hinanden, når de er kommet på holdet.",
+    "staysHidden": "Holdet er stadig skjult, når svarene er sendt. Kun administratoren kan offentliggøre det.",
+    "resultsPublished": "Svar sendt til {{n}}, og {{team}} er offentliggjort",
+    "toggle": "Audition-tilstand – holdet er skjult",
+    "toggleHint": "Kun holdets trænere og administratorer kan se holdet. Slås automatisk til, når audition åbnes, og gælder med det samme. Slå fra for at offentliggøre.",
+    "busy": "Optaget",
+    "busyHint": "Salen er optaget"
   }
 }

@@ -8,6 +8,9 @@ import { api, type TeamDancer, type TeamStaff, type Message, type Absence, type 
 import { resolveImage } from "../lib/catalog";
 import { aboutImage, teamAccent, focusStyle } from "../lib/art";
 import { useScene } from "../components/Scene";
+import { HiddenBanner, LockedTeam } from "../components/HiddenTeam";
+import { JoinTeam } from "./Payments";
+import { teamShut } from "@/core/api";
 import { Empty } from "../components/Empty";
 import { AuditionAdmin } from "./Audition";
 import { confetti } from "../lib/confetti";
@@ -50,7 +53,9 @@ export function TeamScreen() {
   const staff = me.person.is_admin || (teamId != null && me.memberships.some((m) => m.person_id === me.person.id && m.team_id === teamId && m.role !== "dancer"));
   const [page, setPage] = useState<Page>("team");
   const heroUrl = team ? resolveImage(team.cover_url) ?? resolveImage(team.photos?.[0] ?? null) ?? artForCategory(team.category) : null;
-  useScene(page === "team" ? heroUrl : null);
+  const shut = teamShut(me, teamId);          // audition mode and I am not one of the team's trainers: nothing from inside the team is shown
+  const [joinOpen, setJoinOpen] = useState(false);
+  useScene(page === "team" && !shut ? heroUrl : null);
   useEffect(() => { const f = (e: globalThis.Event) => { if ((e as CustomEvent<string>).detail === teamId) setPage("audition"); }; addEventListener("llds:open-audition", f); return () => removeEventListener("llds:open-audition", f); }, [teamId]);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [absences, setAbsences] = useState<Absence[]>([]);
@@ -91,6 +96,15 @@ export function TeamScreen() {
   useEffect(() => { setPage("team"); }, [teamId]);
 
   if (!team) return <section className="screen"><header className="topbar"><h1 className="display">{t("team.myTeam")}</h1><TopRight /></header><TeamPicker /><p className="muted">{t("team.noneYet")}</p></section>;
+  if (shut) return (
+    <section className="screen team">
+      <header className="topbar"><h1 className="display">{team.name}</h1><TopRight /></header>
+      <TeamPicker />
+      <LockedTeam team={team} onJoin={() => setJoinOpen(true)} />
+      {joinOpen && <JoinTeam onClose={() => setJoinOpen(false)} toast={say} />}
+      <Toast msg={toast} />
+    </section>
+  );
   if (page === "folders") return <><Folders teamId={team.id} staff={lead} onBack={() => { setPage("team"); void load(); }} toast={say} /><Toast msg={toast} /></>;
   if (page === "choreo") return <><Choreo teamId={team.id} staff={lead} onBack={() => { setPage("team"); void load(); }} toast={say} /><Toast msg={toast} /></>;
   if (page === "formations") return <><Formations teamId={team.id} teamName={team.name} staff={lead} onBack={() => { setPage("team"); void load(); }} toast={say} /><Toast msg={toast} /></>;
@@ -141,6 +155,7 @@ export function TeamScreen() {
       <header className="topbar"><h1 className="display">{team.name}</h1><TopRight /></header>
       <TabNews tab="team" />
       <TeamPicker />
+      {team.hidden && <HiddenBanner team={team} toast={say} />}
       <div className={"hero photo kb" + (isSitePhoto(heroUrl) && !team.focus ? " own" : "")} data-testid="team-hero" data-tour="team-hero"><HeroMedia src={heroUrl!} focus={team.focus} className="warm" blurClass="warm" />
         {lead && <button type="button" className="imgedit" data-testid="team-hero-edit" aria-label={t("team.changeImage")} title={t("team.changeImage")} onClick={(e) => { e.stopPropagation(); setImgEdit("cover"); }}><ImgIcon /></button>}
         <div className="teamhero-text"><div className="eyebrow">{team.style} · {t(`category.${team.category}`)} · {team.level}</div><h2 className="display">{team.name}</h2>

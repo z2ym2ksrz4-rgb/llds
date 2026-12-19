@@ -3,7 +3,8 @@ import { isoDate } from "../lib/time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { eventsFor } from "../lib/events";
-import { api, type Absence, type Booking, type Event, type Room, type Session } from "@/core/api";
+import { api, type Absence, type Booking, type Busy, type Event, type Room, type Session } from "@/core/api";
+import { LockIcon } from "../components/HiddenTeam";
 import { EventSheet } from "./Events";
 import { catalogUrl as catUrl } from "../lib/catalog";
 import { artFor } from "../lib/art";
@@ -19,7 +20,7 @@ import { art } from "../lib/art";
 
 const HOURS = Array.from({ length: 14 }, (_, i) => 9 + i); // 09–22
 
-type LaneItem = { id: string; a: string; b: string; s?: Session; bk?: Booking };
+type LaneItem = { id: string; a: string; b: string; s?: Session; bk?: Booking; busy?: Busy };   // busy = a hidden team trains there: the room is taken, nothing more is shown
 /** Same-room overlaps are laid out side by side (clusters of overlapping items share the lane width). */
 function packLane(items: LaneItem[]): { item: LaneItem; col: number; cols: number }[] {
   const sorted = [...items].sort((x, y) => +new Date(x.a) - +new Date(y.a) || +new Date(x.b) - +new Date(y.b));
@@ -58,6 +59,7 @@ export function Rooms() {
   const [toast, setToast] = useState<string | null>(null);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const week = mondayOf(day);
+  const [busy, setBusy] = useState<Busy[]>([]); const [weekBusy, setWeekBusy] = useState<Busy[]>([]);
   const [weekSessions, setWeekSessions] = useState<Session[]>([]); const [weekBookings, setWeekBookings] = useState<Booking[]>([]);   // for the dots in the day picker
   const takeRef = useNav((s) => s.takeRef); const pendingRef = useNav((s) => s.pendingRef);
   useEffect(() => { // opened from a notification: jump to the training's day and open it
@@ -76,10 +78,10 @@ export function Rooms() {
 
   const load = useCallback(async () => {
     const from = day.toISOString(), to = addDays(day, 1).toISOString();
-    const [r, s, b] = await Promise.all([api.listRooms(), api.listSessions(from, to), api.listBookings(from, to)]);
-    setRooms(r); setSessions(s); setBookings(b); setAbsences(await api.listAbsences(s.map((x) => x.id)));
+    const [r, s, b, bz] = await Promise.all([api.listRooms(), api.listSessions(from, to), api.listBookings(from, to), api.listBusy(from, to).catch(() => [] as Busy[])]);
+    setRooms(r); setSessions(s); setBookings(b); setBusy(bz); setAbsences(await api.listAbsences(s.map((x) => x.id)));
     const w0 = mondayOf(day).toISOString(), w1 = addDays(mondayOf(day), 7).toISOString();   // the week view shows the same data for all seven days
-    void Promise.all([api.listSessions(w0, w1), api.listBookings(w0, w1)]).then(([ws, wb]) => { setWeekSessions(ws); setWeekBookings(wb); }).catch(() => { /* the day view still works */ });
+    void Promise.all([api.listSessions(w0, w1), api.listBookings(w0, w1), api.listBusy(w0, w1).catch(() => [] as Busy[])]).then(([ws, wb, wz]) => { setWeekSessions(ws); setWeekBookings(wb); setWeekBusy(wz); }).catch(() => { /* the day view still works */ });
   }, [day]);
   useEffect(() => { void load(); }, [load]);
 
@@ -117,6 +119,7 @@ export function Rooms() {
         {[...shown.map((x) => ({ at: x.starts_at, k: "s" as const, x })), ...bookings.filter((x) => x.status !== "rejected" && (sc === "all" || x.person_id === viewing.personId || x.person_id === me.person.id || me.children.some((c) => c.id === x.person_id))).map((x) => ({ at: x.starts_at, k: "b" as const, x }))].sort((a, b) => a.at.localeCompare(b.at)).map((r) => r.k === "s"
           ? <button type="button" key={"s" + r.x.id} className={"item" + (r.x.cancelled ? " off" : "")} data-testid="cal-row" onClick={() => setOpen({ kind: "session", s: r.x })}><span className="when"><b>{hm(r.x.starts_at)}</b><small>{hm(r.x.ends_at)}</small></span><span className="grow">{r.x.team_name ?? r.x.title ?? t("rooms.training")}<div className="tiny">{[r.x.room_name, r.x.trainer_name].filter(Boolean).join(" · ")}</div></span>{r.x.cancelled ? <span className="tag cx">{t("rooms.cancelled")}</span> : r.x.moved ? <span className="tag mv">{t("rooms.moved")}</span> : mine(r.x) ? <span className="chip small gold">{t("rooms.yours")}</span> : null}<span className="gold">›</span></button>
           : <button type="button" key={"b" + r.x.id} className="item" data-testid="cal-row" onClick={() => setOpen({ kind: "booking", b: r.x })}><span className="when"><b>{hm(r.x.starts_at)}</b><small>{hm(r.x.ends_at)}</small></span><span className="grow">{r.x.title}<div className="tiny">{[r.x.room_name, t("rooms.booking")].filter(Boolean).join(" · ")}{r.x.status === "pending" ? " · " + t("rooms.pending") : ""}</div></span><span className="gold">›</span></button>)}
+        {sc !== "mine" && busy.map((z, i) => <div key={"z" + i} className="item busyrow" data-testid="cal-busy"><span className="when"><b>{hm(z.starts_at)}</b><small>{hm(z.ends_at)}</small></span><span className="grow"><b><LockIcon size={13} /> {t("hidden.busy")}</b><small className="tiny muted">{rooms.find((r) => r.id === z.room_id)?.name}</small></span></div>)}
         {!shown.length && <p className="muted small" style={{ margin: 0 }}>{sc === "mine" ? t("rooms.noneMine") : t("rooms.noneDay")}</p>}
       </div>}
       {view === "week" && (() => { const days = Array.from({ length: 7 }, (_, i) => addDays(week, i)); const cols = "44px repeat(7, minmax(132px, 1fr))";
@@ -134,8 +137,10 @@ export function Rooms() {
                 {packLane([
                   ...wShown.filter((x) => sameDay(new Date(x.starts_at), d)).map((x) => ({ id: "s" + x.id, a: x.starts_at, b: x.ends_at, s: x })),
                   ...weekBookings.filter((b) => b.status !== "rejected" && sameDay(new Date(b.starts_at), d)).map((b) => ({ id: "b" + b.id, a: b.starts_at, b: b.ends_at, bk: b })),
+                  ...weekBusy.filter((z) => sameDay(new Date(z.starts_at), d)).map((z, i) => ({ id: "z" + i + z.starts_at + z.room_id, a: z.starts_at, b: z.ends_at, busy: z })),
                 ]).map(({ item, col, cols: n }) => {
                   const pos = { top: slotTop(item.a), height: slotH(item.a, item.b), left: `calc(${(col / n) * 100}% + 2px)`, width: `calc(${100 / n}% - 4px)` };
+                  if (item.busy) return <div key={item.id} className="ev busy" style={pos} data-testid="cal-busy" title={t("hidden.busyHint")}><b><LockIcon size={12} /> {t("hidden.busy")}</b><small>{hm(item.a)}–{hm(item.b)}</small></div>;
                   if (item.s) { const x = item.s; const ri = Math.max(0, rooms.findIndex((r) => r.id === x.room_id)); return (
                     <button key={item.id} className={"ev l" + ri + (mine(x) ? " mine" : isStaff ? "" : " other") + (x.cancelled ? " off cx" : x.moved ? " mv" : "")} style={pos} data-testid="week-ev" onClick={() => setOpen({ kind: "session", s: x })}>
                       <b>{x.title ?? x.team_name}</b><small>{hm(x.starts_at)}–{hm(x.ends_at)}{x.cancelled ? <i className="tag cx">{t("rooms.cancelled")}</i> : x.moved ? <i className="tag mv">{t("rooms.moved")}</i> : null}</small>
@@ -164,8 +169,10 @@ export function Rooms() {
             {(() => { const lane = packLane([
                 ...shown.filter((s) => s.room_id === r.id).map((s) => ({ id: "s" + s.id, a: s.starts_at, b: s.ends_at, s })),
                 ...bookings.filter((b) => b.room_id === r.id && b.status !== "rejected").map((b) => ({ id: "b" + b.id, a: b.starts_at, b: b.ends_at, bk: b })),
+                ...busy.filter((z) => z.room_id === r.id).map((z, i) => ({ id: "z" + i + z.starts_at, a: z.starts_at, b: z.ends_at, busy: z })),
               ]); return lane.map(({ item, col, cols }) => {
                 const pos = { top: slotTop(item.a), height: slotH(item.a, item.b), left: `calc(${(col / cols) * 100}% + 3px)`, width: `calc(${100 / cols}% - 6px)` };
+                if (item.busy) return <div key={item.id} className="ev busy" style={pos} data-testid="cal-busy" title={t("hidden.busyHint")}><b><LockIcon size={12} /> {t("hidden.busy")}</b><small>{hm(item.a)}–{hm(item.b)}</small></div>;
                 if (item.s) { const s = item.s; return (
                   <button key={item.id} className={"ev l" + ri + (mine(s) ? " mine" : isStaff ? "" : " other") + (s.cancelled ? " off cx" : s.moved ? " mv" : "")} style={pos} onClick={() => setOpen({ kind: "session", s })}>
                     <b>{s.title ?? s.team_name}</b><small>{hm(s.starts_at)}–{hm(s.ends_at)}{s.substitute_wanted && !s.substitute_id ? " · " + t("session.subWanted") : ""}{s.cancelled ? <i className="tag cx">{t("rooms.cancelled")}</i> : s.moved ? <i className="tag mv">{t("rooms.moved")}</i> : null}</small>
@@ -185,7 +192,7 @@ export function Rooms() {
       {openEvent && <EventSheet event={openEvent} staff={isStaff} onClose={() => setOpenEvent(null)} onChanged={() => void api.listEvents(true).then(setEvents)} toast={say} />}
       {open?.kind === "session" && <SessionSheet session={open.s} absences={absences} onClose={() => setOpen(null)} onChanged={() => void load()} toast={say} />}
       {open?.kind === "new" && <SessionEditor defaults={{ date: day, room_id: open.room_id, start: open.start }} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); void load(); }} toast={say} />}
-      {open?.kind === "book" && <BookSheet day={day} rooms={rooms} room_id={open.room_id} start={open.start} sessions={sessions} bookings={bookings} isStaff={isStaff} isTrainer={isTrainer}
+      {open?.kind === "book" && <BookSheet day={day} rooms={rooms} room_id={open.room_id} start={open.start} sessions={sessions} bookings={bookings} taken={busy} isStaff={isStaff} isTrainer={isTrainer}
         onClose={() => setOpen(null)} onSaved={() => { setOpen(null); void load(); }} onTraining={() => setOpen({ kind: "new", room_id: open.room_id, start: open.start })} toast={say} />}
       {open?.kind === "booking" && (
         <Sheet onClose={() => setOpen(null)} eyebrow={t("rooms.booking")} title={open.b.title}>
@@ -199,8 +206,8 @@ export function Rooms() {
   );
 }
 
-function BookSheet({ day, rooms, room_id, start, sessions, bookings, isStaff, isTrainer, onClose, onSaved, onTraining, toast }: {
-  day: Date; rooms: Room[]; room_id: string; start: string; sessions: Session[]; bookings: Booking[]; isStaff: boolean; isTrainer: boolean; onClose: () => void; onSaved: () => void; onTraining: () => void; toast: (m: string) => void;
+function BookSheet({ day, rooms, room_id, start, sessions, bookings, taken, isStaff, isTrainer, onClose, onSaved, onTraining, toast }: {
+  day: Date; rooms: Room[]; room_id: string; start: string; sessions: Session[]; bookings: Booking[]; taken: Busy[]; isStaff: boolean; isTrainer: boolean; onClose: () => void; onSaved: () => void; onTraining: () => void; toast: (m: string) => void;
 }) {
   const { t } = useTranslation();
   const me = useAuth((s) => s.me)!; const viewing = useAuth((s) => s.viewing)!; const viewAs = useAuth((s) => s.viewAs);
@@ -213,7 +220,7 @@ function BookSheet({ day, rooms, room_id, start, sessions, bookings, isStaff, is
     if (!f.title.trim()) { setErr(t("rooms.purposeRequired")); return; }
     const s = atTime(day, f.start); const e = new Date(s.getTime() + f.dur * 6e4);
     const sI = s.toISOString(), eI = e.toISOString();
-    if (sessions.some((x) => x.room_id === f.room_id && !x.cancelled && overlaps(sI, eI, x.starts_at, x.ends_at)) || bookings.some((x) => x.room_id === f.room_id && x.status !== "rejected" && overlaps(sI, eI, x.starts_at, x.ends_at))) { setErr(t("rooms.taken")); return; }
+    if (taken.some((x) => x.room_id === f.room_id && overlaps(sI, eI, x.starts_at, x.ends_at)) || sessions.some((x) => x.room_id === f.room_id && !x.cancelled && overlaps(sI, eI, x.starts_at, x.ends_at)) || bookings.some((x) => x.room_id === f.room_id && x.status !== "rejected" && overlaps(sI, eI, x.starts_at, x.ends_at))) { setErr(t("rooms.taken")); return; }
     setBusy(true);
     try {
       const b = await api.createBooking({ room_id: f.room_id, title: f.title.trim(), starts_at: sI, ends_at: eI, person_id: viewing.personId, force_pending: !!viewAs && !me.person.is_admin && !me.memberships.some((m) => m.person_id === me.person.id && m.role !== "dancer") });

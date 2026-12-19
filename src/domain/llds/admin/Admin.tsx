@@ -17,6 +17,7 @@ import { MemberSheet } from "./MemberSheet";
 import { Sheet, Toast } from "../components/Sheet";
 import { useNav } from "@/core/nav";
 import { useAuth } from "@/core/auth";
+import { humanize } from "@/core/errors";
 import { useBadges } from "@/core/badges";
 import { SessionEditor } from "../components/SessionSheet";
 import { ImagePicker } from "../components/ImagePicker";
@@ -150,7 +151,7 @@ function Teams() {
       <label className="toggle card" data-testid="signups-open-all"><span>{t("admin.signupsOpenAll")}<div className="tiny">{t("admin.signupsOpenAllHint")}</div></span><input type="checkbox" checked={openAll} onChange={async (e) => { setOpenAll(e.target.checked); await api.setSignupsOpen(e.target.checked); }} /></label>
       {CATS.map((c) => { const list = teams.filter((x) => x.category === c); return list.length ? (
         <div className="sec" key={c}><div className="eyebrow">{t(`category.${c}`)}</div><div className="card list">
-          {list.map((x) => <button key={x.id} className="item" onClick={() => setOpen(x)}><span className="grow">{x.name}<div className="tiny">{x.style} · {x.level}{x.closed ? " · " + t("team.closed") : ""}{x.signup_open === false ? " · " + t("admin.signupClosedChip") : ""}{x.parents_see_video ? " · " + t("admin.parentsSeeVideo") : ""}{x.punch_card_open ? " · " + t("team.punchOpen") : ""}</div></span><span className="gold">›</span></button>)}
+          {list.map((x) => <button key={x.id} className="item" onClick={() => setOpen(x)}><span className="grow">{x.name}<div className="tiny">{x.style} · {x.level}{x.closed ? " · " + t("team.closed") : ""}{x.signup_open === false ? " · " + t("admin.signupClosedChip") : ""}{x.hidden ? <b className="lockchip" data-testid="admin-team-hidden"> {t("hidden.chip")}</b> : null}{x.parents_see_video ? " · " + t("admin.parentsSeeVideo") : ""}{x.punch_card_open ? " · " + t("team.punchOpen") : ""}</div></span><span className="gold">›</span></button>)}
         </div></div>) : null; })}
       {open && <TeamEditor team={open === "new" ? null : open} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); void load(); void useAuth.getState().refresh(); }} />}{/* refresh me.teams too – the team page reads covers from there */}
     </section>
@@ -162,6 +163,7 @@ function TeamEditor({ team, onClose, onSaved }: { team: Team | null; onClose: ()
   const toRef = (v: string | null | undefined) => v?.startsWith("art/catalog/") ? v.replace("art/catalog/", "").replace(/\.\w+$/, "") : v?.startsWith("http") ? v : null;
   const fromRef = (k: string | null) => !k ? null : k.startsWith("http") ? k : `art/catalog/${CATALOG.find((c) => c.key === k)?.file}`;
   const ownPhotos = [...new Set([team?.cover_url, team?.alt_url, ...(team?.photos ?? [])].filter((u): u is string => !!u && u.startsWith("http") && !/supabase|token=/.test(u)))];
+  const [hid, setHid] = useState(!!team?.hidden); const [hidErr, setHidErr] = useState<string | null>(null);   // audition mode is switched straight away, not with Gem
   const Toggle = ({ k, label, hint }: { k: "closed" | "parents_see_video" | "punch_card_open" | "signup_open" | "audition_open"; label: string; hint: string }) => <label className="toggle"><span>{label}<div className="tiny">{hint}</div></span><input type="checkbox" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /></label>;
   return (
     <Sheet onClose={onClose} eyebrow={team ? t("common.edit") : t("admin.newTeam")} title={f.name || t("admin.team")}>
@@ -197,6 +199,7 @@ function TeamEditor({ team, onClose, onSaved }: { team: Team | null; onClose: ()
       <Toggle k="punch_card_open" label={t("team.punchOpen")} hint={t("admin.punchHint")} />
       <Toggle k="signup_open" label={t("admin.signupOpenTeam")} hint={t("admin.signupOpenTeamHint")} />
       {f.admission === "audition" && <Toggle k="audition_open" label={t("admin.auditionOpen")} hint={t("admin.auditionOpenHint")} />}
+      {team && <label className="toggle" data-testid="team-hidden-toggle"><span>{t("hidden.toggle")}<div className="tiny">{t("hidden.toggleHint")}</div>{hidErr && <div className="tiny err">{hidErr}</div>}</span><input type="checkbox" checked={hid} onChange={async (e) => { const v = e.target.checked; setHid(v); setHidErr(null); try { await api.setTeamHidden(team.id, v); void useAuth.getState().refresh(); } catch (er) { setHid(!v); setHidErr(humanize((er as Error).message)); } }} /></label>}
       <label className="toggle"><span>{t("admin.teamPublic")}<div className="tiny">{t("admin.teamPublicHint")}</div></span><input type="checkbox" checked={f.visibility === "public"} onChange={(e) => setF({ ...f, visibility: e.target.checked ? "public" : "private" })} /></label>
       <ImagePicker tag="team" label={t("admin.teamHeroImage")} own={ownPhotos} value={toRef(f.cover_url)} onChange={(k) => setF({ ...f, cover_url: fromRef(k), focus: null })} focus={f.focus ?? null} onFocus={(fc) => setF({ ...f, focus: fc })} />
       <ImagePicker tag="team" label={t("admin.teamAboutImage")} own={ownPhotos} value={toRef(f.about_url)} onChange={(k) => setF({ ...f, about_url: fromRef(k) })} />

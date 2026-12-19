@@ -1988,5 +1988,30 @@
     "change": "You can change your answer at any time under My profile. The consent only covers sharing inside the app.",
     "answered": "Last answered {{date}}.",
     "parentDecides": "Your parent answers whether you may appear in pictures and videos in the app."
+  },
+  "hidden": {
+    "eyebrow": "Audition",
+    "chip": "Hidden",
+    "lockedTitle": "This team is hidden",
+    "lockedBody": "Auditions are open for {{team}}. Until the school publishes the team, only its trainers can see the team page – dancers, trainings, messages, music, pictures and video.",
+    "lockedStill": "You can still sign up for auditions, teams and events and book a room. You will be told when the team opens again.",
+    "join": "Sign up for an audition or a team",
+    "calendar": "Calendar and rooms",
+    "events": "Events",
+    "barTitle": "This team is hidden",
+    "barStaff": "Only you, the team's other trainers and the administrator can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video – until the administrator publishes the team.",
+    "barAdmin": "Only the team's trainers and administrators can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video – until you publish it.",
+    "publish": "Publish the team",
+    "publishAsk": "Publish {{team}}? Its dancers and parents will at once see the team page, the dancer list, the trainings, messages, music and video.",
+    "publishConfirm": "Yes, publish",
+    "published": "{{team}} is published",
+    "publishToo": "Publish the team at the same time",
+    "publishTooHint": "The selected dancers get their personal message, and the team opens so they can see each other once they are on the team.",
+    "staysHidden": "The team stays hidden after the answers are sent. Only the administrator can publish it.",
+    "resultsPublished": "Answers sent to {{n}}, and {{team}} is published",
+    "toggle": "Audition mode – the team is hidden",
+    "toggleHint": "Only the team's trainers and administrators can see the team. Switched on automatically when auditions open, and takes effect at once. Switch off to publish.",
+    "busy": "Taken",
+    "busyHint": "The room is taken"
   }
 }
