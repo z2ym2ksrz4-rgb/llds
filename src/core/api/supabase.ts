@@ -87,6 +87,7 @@ export function supabaseApi(url: string, anonKey: string): Api {
     async touchSeen() { await sb.rpc("touch_seen"); },
     async applyAudition(teamId, personId) { const { error } = await sb.rpc("apply_audition", { p_team: teamId, p_person: personId }); fail(error); },
     async listAuditionCandidates(teamId) { let q = sb.from("audition_candidate_view").select("*").eq("current_round", true).order("created_at"); if (teamId) q = q.eq("team_id", teamId); const { data, error } = await q; fail(error); return (data ?? []) as AuditionCandidate[]; },
+    async auditionGetBrief(teamId) { const { data, error } = await sb.rpc("audition_get_brief", { p_team: teamId }); fail(error); const b = (data ?? {}) as { video?: string | null; text?: string | null }; return { video: b.video ?? null, text: b.text ?? null }; },
     async auditionSetBrief(teamId, video, text, eventId) { const { error } = await sb.rpc("audition_set_brief", { p_team: teamId, p_video: video, p_text: text, p_event: eventId }); fail(error); },
     async auditionSendBrief(teamId) { const { data, error } = await sb.rpc("audition_send_brief", { p_team: teamId }); fail(error); return (data as number) ?? 0; },
     async auditionDecide(id, status, scores, note) { const { error } = await sb.rpc("audition_decide", { p_id: id, p_status: status, p_scores: scores, p_note: note }); fail(error); },

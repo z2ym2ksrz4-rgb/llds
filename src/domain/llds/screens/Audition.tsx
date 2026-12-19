@@ -30,6 +30,8 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
   const fileRef = useRef<HTMLInputElement>(null);
   const load = useCallback(async () => { const [c, e] = await Promise.all([api.listAuditionCandidates(team.id), api.listEvents().catch(() => [] as Event[])]); setCands(c); setEvents(e); }, [team.id]);
   useEffect(() => { void load(); }, [load]);
+  /* the requirements are not in the team row any more (every member can read that) – fetch them for the team's trainers */
+  useEffect(() => { let on = true; void api.auditionGetBrief(team.id).then((b) => { if (!on) return; if (b.video) setVideo((v) => v || b.video!); if (b.text) setText((x) => x || b.text!); }).catch(() => { /* older server: the fields stay as they are */ }); return () => { on = false; }; }, [team.id]);
   const saveBrief = async () => { await api.auditionSetBrief(team.id, video.trim() || null, text.trim() || null, eventId || null); toast(t("audition.briefSaved")); };
   const sendBrief = async () => { setBusy(true); try { await api.auditionSetBrief(team.id, video.trim() || null, text.trim() || null, eventId || null); const n = await api.auditionSendBrief(team.id); setSentAt(new Date().toISOString()); toast(t("audition.briefSent", { n })); setBriefOpen(false); await load(); } finally { setBusy(false); } };
   const isAdmin = useAuth((x) => !!x.me?.person.is_admin); const refreshMe = useAuth((x) => x.refresh);

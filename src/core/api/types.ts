@@ -490,6 +490,8 @@ export interface Api {
   applyAudition(teamId: string, personId: string): Promise<void>;
   listAuditionCandidates(teamId?: string): Promise<AuditionCandidate[]>;   // staff: a team's candidates; everyone: own + children's
   auditionSetBrief(teamId: string, video: string | null, text: string | null, eventId: string | null): Promise<void>;
+  /** the audition requirements (text + video) – kept outside the team row; only the team's trainers and administrators get them here */
+  auditionGetBrief(teamId: string): Promise<{ video: string | null; text: string | null }>;
   auditionSendBrief(teamId: string): Promise<number>;
   auditionDecide(id: string, status: AuditionStatus | null, scores: Record<string, number> | null, note: string | null): Promise<void>;
   auditionSendResults(teamId: string): Promise<number>;

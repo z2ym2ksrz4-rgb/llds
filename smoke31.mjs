@@ -20,7 +20,7 @@ out.beforeHero = await p.locator("[data-testid=team-hero]").count() === 1;
 const c0 = await calendar(); out.beforeNamed = c0.named > 0; out.beforeBusy = c0.busy === 0;
 
 // the administrator puts the team in audition mode (Admin → Hold → the team)
-await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); st.teams.find((x) => x.name === "The AXIS").hidden = true; localStorage.setItem("llds_mock", JSON.stringify(st)); });
+await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); st.teams.find((x) => x.name === "The AXIS").hidden = true; (st.auditions ??= []).push({ id: "au-smoke", team_id: st.teams.find((x) => x.name === "The AXIS").id, person_id: "t-jonas", person_name: "Jonas Testperson", birth_year: 2005, status: "selected", scores: {}, note: null, applied_by: "t-jonas", decided_at: new Date().toISOString(), results_sent_at: new Date().toISOString(), responded_at: null, created_at: new Date().toISOString(), round: 1 }); localStorage.setItem("llds_mock", JSON.stringify(st)); });
 
 // dancer on the hidden team: locked panel, nothing from inside, the room shows as taken
 await as("t-tilde"); await tab("/^hold$/i");
@@ -37,6 +37,7 @@ out.dancerCanJoin = await p.locator(".sheet").count() >= 1; await p.click("[data
 // a trainer of another team: same – only "taken"
 await as("t-rasmus"); const c2 = await calendar(); out.otherTrainerNoName = c2.named === 0; out.otherTrainerBusy = c2.busy >= 1;
 
+out.selectedNotYet = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tid = st.teams.find((x) => x.name === "The AXIS").id; return !st.memberships.some((m) => m.person_id === "t-jonas" && m.team_id === tid); });
 // the team's own trainer who is also an administrator: everything is there, clearly marked, and can be published
 await as("t-camilla"); await tab("/^hold$/i");
 if (!(await p.locator("h1.display").first().innerText()).includes(TEAM)) { await p.click("[data-testid=teampick] .teampick-head"); await p.click(`.teamgroups >> text=${TEAM}`); await p.waitForTimeout(600); }
@@ -45,6 +46,8 @@ out.staffBanner = await p.locator("[data-testid=team-hidden-banner]").count() ==
 const c3 = await calendar(); out.staffCalNamed = c3.named > 0; out.staffCalNoBusy = c3.busy === 0;
 await tab("/^hold$/i"); await p.click("[data-testid=team-publish]"); await p.click("[data-testid=team-publish-confirm]"); await p.waitForTimeout(800);
 out.published = await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "The AXIS").hidden === false);
+// publishing puts the selected dancer on the team straight away (accept and payment follow later)
+out.selectedJoined = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tid = st.teams.find((x) => x.name === "The AXIS").id; return st.memberships.some((m) => m.person_id === "t-jonas" && m.team_id === tid && m.role === "dancer"); });
 out.bannerGone = await p.locator("[data-testid=team-hidden-banner]").count() === 0;
 
 // after publishing the dancer is back on her team
