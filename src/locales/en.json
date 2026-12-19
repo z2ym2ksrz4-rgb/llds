@@ -1640,7 +1640,7 @@
     "notePh": "Trainers only",
     "decision": "Decision",
     "undecided": "Undecided",
-    "decisionHint": "The decision is only sent when you tap \"Send selections\".",
+    "decisionHint": "The decision is not sent until the administrator sends the answers.",
     "status": {
       "applied": "Applied",
       "invited": "Got requirements",
@@ -1999,7 +1999,7 @@
     "calendar": "Calendar and rooms",
     "events": "Events",
     "barTitle": "This team is hidden",
-    "barStaff": "Only you, the team's other trainers and the administrator can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video – until the administrator publishes the team.",
+    "barStaff": "Only you, the team's other trainers and the administrator can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video. The administrator sends the answers and publishes the team.",
     "barAdmin": "Only the team's trainers and administrators can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video – until you publish it. When you do, the selected dancers join the team at once.",
     "publish": "Publish the team",
     "publishAsk": "Publish {{team}}? The selected dancers join the team at once, and everyone on the team can see who is in – along with the team page, trainings, messages, music and video. Accepting and paying follow afterwards, one by one.",
@@ -2007,11 +2007,12 @@
     "published": "{{team}} is published",
     "publishToo": "Publish the team at the same time",
     "publishTooHint": "The selected dancers get their personal message and join the team at once, so everyone can see who is in. Accepting and paying follow afterwards, one by one.",
-    "staysHidden": "The team stays hidden after the answers are sent. Only the administrator can publish it.",
     "resultsPublished": "Answers sent to {{n}}, and {{team}} is published",
     "toggle": "Audition mode – the team is hidden",
     "toggleHint": "Only the team's trainers and administrators can see the team. Switched on automatically when auditions open, and takes effect at once. Switch off to publish.",
     "busy": "Taken",
-    "busyHint": "The room is taken"
+    "busyHint": "The room is taken",
+    "adminSends": "You set the decisions. The administrator sends the answers.",
+    "adminSendsHidden": "You set the decisions. The administrator sends the answers and publishes the team – until then the team stays hidden."
   }
 }

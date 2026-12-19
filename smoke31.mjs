@@ -53,6 +53,13 @@ out.bannerGone = await p.locator("[data-testid=team-hidden-banner]").count() ===
 // after publishing the dancer is back on her team
 await as("t-tilde"); await tab("/^hold$/i");
 out.afterHero = await p.locator("[data-testid=team-hero]").count() === 1 && await p.locator("[data-testid=team-locked]").count() === 0;
+// a trainer (not administrator) scores and decides, but cannot send the answers – the administrator does
+await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tm = st.teams.find((x) => x.name === "Empire"); tm.admission = "audition"; tm.audition_open = true; tm.hidden = true; localStorage.setItem("llds_mock", JSON.stringify(st)); });
+await as("t-rasmus"); await tab("/^hold$/i");
+if (!(await p.locator("h1.display").first().innerText()).includes("Empire")) { await p.click("[data-testid=teampick] .teampick-head"); await p.click(".teamgroups >> text=Empire"); await p.waitForTimeout(600); }
+out.trainerBannerNoPublish = await p.locator("[data-testid=team-hidden-banner]").count() === 1 && await p.locator("[data-testid=team-publish]").count() === 0;
+await p.click(".tilechips >> text=/audition/i"); await p.waitForSelector("[data-testid=audition-admin]");
+out.trainerCannotSend = await p.locator("[data-testid=audition-send-results]").count() === 0 && await p.locator("[data-testid=audition-admin-sends]").count() === 1;
 out.noCodeText = !/\/\*|\*\//.test(await p.locator("body").innerText());
 
 await b.close();

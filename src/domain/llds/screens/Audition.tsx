@@ -81,10 +81,10 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
             <span className={"chip small " + (c.status === "selected" || c.status === "accepted" ? "ok" : c.status === "declined" || c.status === "withdrawn" ? "" : c.status === "waitlist" ? "pend" : "warn")}>{t(`audition.status.${c.status}`)}</span></button>)}
           {!cands.length && <p className="muted">{t("audition.noCandidates")}</p>}
         </div>
-        <button className="cta" style={{ marginTop: 10 }} disabled={busy || !pendingResults} data-testid="audition-send-results" onClick={() => void sendResults()}>{t("audition.sendResults", { n: pendingResults })}</button>
+        {isAdmin && <button className="cta" style={{ marginTop: 10 }} disabled={busy || !pendingResults} data-testid="audition-send-results" onClick={() => void sendResults()}>{t("audition.sendResults", { n: pendingResults })}</button>}
         {team.hidden && isAdmin && <label className="check" style={{ marginTop: 10 }} data-testid="audition-publish-too"><input type="checkbox" checked={publishToo} onChange={(e) => setPublishToo(e.target.checked)} /> <span>{t("hidden.publishToo")}<small className="tiny muted" style={{ display: "block" }}>{t("hidden.publishTooHint")}</small></span></label>}
-        {team.hidden && !isAdmin && <p className="tiny" data-testid="audition-stays-hidden">{t("hidden.staysHidden")}</p>}
-        <p className="tiny muted">{t("audition.sendResultsHint")}</p>
+        {!isAdmin && <p className="tiny" style={{ marginTop: 10 }} data-testid="audition-admin-sends">{t(team.hidden ? "hidden.adminSendsHidden" : "hidden.adminSends")}</p>}
+        {isAdmin && <p className="tiny muted">{t("audition.sendResultsHint")}</p>}
       </div>
 
       <div className="sec"><h2>{t("audition.newRound")}</h2>

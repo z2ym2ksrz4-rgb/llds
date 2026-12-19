@@ -1640,7 +1640,7 @@
     "notePh": "Kun for trænere",
     "decision": "Afgørelse",
     "undecided": "Ikke afgjort",
-    "decisionHint": "Afgørelsen sendes først, når du trykker \"Send udtagelser\".",
+    "decisionHint": "Afgørelsen sendes først, når administratoren sender udtagelserne.",
     "status": {
       "applied": "Tilmeldt",
       "invited": "Har fået krav",
@@ -1999,7 +1999,7 @@
     "calendar": "Kalender og sale",
     "events": "Events",
     "barTitle": "Holdet er skjult",
-    "barStaff": "Kun du, holdets øvrige trænere og administratoren kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video – før administratoren offentliggør holdet.",
+    "barStaff": "Kun du, holdets øvrige trænere og administratoren kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video. Administratoren sender udtagelserne og offentliggør holdet.",
     "barAdmin": "Kun holdets trænere og administratorer kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video – før du offentliggør det. Når du gør det, kommer de udtagne på holdet med det samme.",
     "publish": "Offentliggør holdet",
     "publishAsk": "Offentliggør {{team}}? De udtagne kommer på holdet med det samme, og alle på holdet kan se, hvem der er med – sammen med holdsiden, træningerne, beskeder, musik og video. Accept og betaling sker bagefter, hver for sig.",
@@ -2007,11 +2007,12 @@
     "published": "{{team}} er offentliggjort",
     "publishToo": "Offentliggør holdet samtidig",
     "publishTooHint": "De udtagne får deres personlige besked og kommer på holdet med det samme, så alle kan se, hvem der er med. Accept og betaling sker bagefter, hver for sig.",
-    "staysHidden": "Holdet er stadig skjult, når svarene er sendt. Kun administratoren kan offentliggøre det.",
     "resultsPublished": "Svar sendt til {{n}}, og {{team}} er offentliggjort",
     "toggle": "Audition-tilstand – holdet er skjult",
     "toggleHint": "Kun holdets trænere og administratorer kan se holdet. Slås automatisk til, når audition åbnes, og gælder med det samme. Slå fra for at offentliggøre.",
     "busy": "Optaget",
-    "busyHint": "Salen er optaget"
+    "busyHint": "Salen er optaget",
+    "adminSends": "Du sætter afgørelserne. Administratoren sender udtagelserne.",
+    "adminSendsHidden": "Du sætter afgørelserne. Administratoren sender udtagelserne og offentliggør holdet – indtil da er holdet skjult."
   }
 }

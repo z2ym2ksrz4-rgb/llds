@@ -63,7 +63,10 @@ do $$ begin perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-
   perform audition_send_brief('20000000-0000-0000-0000-000000000001');
   perform audition_decide((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000007'),'selected',null,null);
   perform audition_decide((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000008'),'waitlist',null,null);
-  perform audition_send_results('20000000-0000-0000-0000-000000000001'); reset role; end $$;
+  begin perform audition_send_results('20000000-0000-0000-0000-000000000001'); raise notice 'TRAINER SEND RESULTS: allowed (BAD)'; exception when others then raise notice 'TRAINER SEND RESULTS: refused (%)', sqlerrm; end;
+  reset role; end $$;
+do $$ begin perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true); set local role authenticated;
+  perform audition_send_results('20000000-0000-0000-0000-000000000001'); raise notice 'ADMIN SEND RESULTS: ok'; reset role; end $$;
 select '--- brief + results sent, team still hidden';
 select pg_temp.brief(l,u) from (values ('candidate','00000000-0000-0000-0000-000000000007'),('dancer','00000000-0000-0000-0000-000000000003')) v(l,u);
 do $$ begin perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true); set local role authenticated;
