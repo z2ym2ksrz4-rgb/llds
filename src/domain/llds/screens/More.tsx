@@ -49,6 +49,9 @@ function WalletPage({ back }: { back: React.ReactNode }) {
   );
 }
 
+/** The dancers' guide as points in Help – the same sections, in the same order, as the printed guide. */
+const GUIDE = ["start", "home", "absence", "team", "audition", "join", "messages", "calendar", "profile", "multi", "trouble"] as const;
+
 /** A.9: one help page – five questions people actually ask, then the ways to get more help. */
 function HelpPage({ back }: { back: React.ReactNode }) {
   const { t } = useTranslation();
@@ -61,6 +64,11 @@ function HelpPage({ back }: { back: React.ReactNode }) {
       <div className="card faq" data-testid="help-faq">
         {qs.map((q) => <details key={q} className="faqitem"><summary>{t(`help.q.${q}`)}</summary><p className="small">{t(`help.a.${q}`)}</p></details>)}
       </div>
+      <div className="sec"><h2>{t("help.guideTitle")}</h2><p className="tiny muted" style={{ marginTop: 0 }}>{t("help.guideIntro")}</p></div>
+      <div className="card faq" data-testid="help-guide">
+        {GUIDE.map((g) => <details key={g} className="faqitem" data-testid="help-guide-item"><summary>{t(`help.guide.${g}.h`)}</summary><ul className="guidepts">{t(`help.guide.${g}.b`).split("\n").map((line, i) => <li key={i} className="small">{line}</li>)}</ul></details>)}
+      </div>
+      <a className="linklike small" data-testid="help-guide-full" href={`${appConfig.siteUrl}vejledning/dansere/`} target="_blank" rel="noreferrer">{t("help.guideFull")} ↗</a>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button className="ghost small" onClick={() => { resetTour(); location.reload(); }}>{t("tour.again")}</button>
         <button className="ghost small" data-testid="settings-feedback" onClick={() => setFb(true)}>{t("feedback.give")}</button>

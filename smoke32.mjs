@@ -30,6 +30,11 @@ await as("t-pia");
 out.parentCanAccept = await p.locator("[data-testid=audition-accept]").count() === 1;
 await p.click("[data-testid=audition-accept]"); await p.click("[data-testid=audition-accept-confirm]"); await p.waitForTimeout(700);
 out.parentAccepted = await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock")).auditions.find((c) => c.id === "au-milo").status === "accepted");
+// Help holds the dancers' guide as points, with a link to the full guide
+await p.click("[data-testid=avatar]"); await p.click("[data-testid=menu-help]"); await p.waitForSelector("[data-testid=help-guide]");
+out.helpGuide = await p.locator("[data-testid=help-guide-item]").count() === 11;
+await p.click("[data-testid=help-guide-item] >> text=Audition"); await p.waitForTimeout(300);
+out.helpGuideOpens = (await p.locator("[data-testid=help-guide]").innerText()).includes("bindende") && (await p.getAttribute("[data-testid=help-guide-full]", "href")).endsWith("vejledning/dansere/");
 out.noCodeText = !/\/\*|\*\//.test(await p.locator("body").innerText());
 await b.close();
 const bad = Object.entries(out).filter(([, v]) => v !== true);

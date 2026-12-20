@@ -1749,6 +1749,55 @@
       "video": "Under Hold → Koreografi. På mini- og børnehold ser forældre videoerne; på junior- og voksenhold er de kun for danserne selv.",
       "write": "Alt ligger under Hold → Holdet: beskeder fra skolen (guld), fra træneren (kobber), holdets opslag (grå) og dine private samtaler med træneren (blå). Tryk Skriv og vælg, om det er til holdet eller kun til træneren. Det, der kræver dig, står også på Hjem.",
       "child": "Ja, fra 13 år. Åbn Mine børn i menuen bag dit billede og tryk “Giv login” – barnet logger ind med sin egen e-mail og ser kun sit eget hold. Under 13 bruger I din profil sammen."
+    },
+    "guideTitle": "Vejledning til dansere",
+    "guideIntro": "Det vigtigste om appen, punkt for punkt. Tryk på et punkt for at folde det ud.",
+    "guideFull": "Åbn hele vejledningen med billeder",
+    "guide": {
+      "start": {
+        "h": "Kom i gang",
+        "b": "Åbn appen og skriv din e-mail. Tryk Send kode.\nDu får en 6-cifret kode på mail. Skriv den i appen – der er ingen adgangskode at huske.\nFørste gang udfylder du Opret profil: navn, fødselsdato og de hold, du går på.\nDanseskolen godkender dig, og du får en mail, når du er inde.\nEr du 13 eller 14 år, skal din mor eller far først godkende dit login i deres app under Profil → Børn."
+      },
+      "home": {
+        "h": "Hjem: det, der sker nu",
+        "b": "Øverst står det, der kræver dig: en besked, du skal læse eller acceptere.\nUgestriben viser dine dage med træning eller event.\nKortet viser din næste træning med tid, sal og træner.\nEt tal på en fane i bunden betyder, at der er noget nyt."
+      },
+      "absence": {
+        "h": "Meld afbud",
+        "b": "Tryk på træningen – på kortet på Hjem eller i Kalender.\nTryk Meld afbud. Træneren får besked med det samme.\nBliver en træning flyttet eller aflyst, får du selv en besked."
+      },
+      "team": {
+        "h": "Dit hold",
+        "b": "Under fanen Hold ligger alt om holdet.\nKoreografi: videoer, du kan se langsomt, spejlvendt og i loop.\nMapper: holdets billeder og videoer.\nFormationer: hvor du står, billede for billede.\nDansere: hvem der er på holdet."
+      },
+      "audition": {
+        "h": "Audition",
+        "b": "Før hver sæson skal alle til audition på audition-holdene – også dig, der er på holdet i dag.\nTilmelding: når der åbnes, får du en besked, og på Hjem står Tilmeld audition.\nAudition: krav, video og dato kommer på Hjem, når træneren sender dem.\nSvar: er du udtaget, trykker du Acceptér pladsen. Det er bindende, men du betaler ikke endnu.\nBetaling: når holdet offentliggøres, kommer du på holdet og får en betalingsanmodning på Hjem.\nMens der er audition, er holdets side skjult for alle dansere.\nBlev du ikke udtaget, kan danseskolen tilbyde dig plads på et andet hold. Tilbuddet står på Hjem.\nEr du under 18, er det din forælder, der accepterer pladsen og betaler. De får besked med det samme."
+      },
+      "join": {
+        "h": "Tilmeld et nyt hold",
+        "b": "På Hjem: tryk + Tilmeld nyt hold og vælg holdet.\nEr du 18 eller ældre, vælger du betaling og betaler med MobilePay.\nEr du under 18, trykker du Send til min forælder. Din forælder tilmelder og betaler for dig.\nStår der Audition på et hold, kommer man kun på via audition."
+      },
+      "messages": {
+        "h": "Beskeder: hvem skriver til hvem",
+        "b": "Alt, der bliver skrevet, står under Hold → Holdet. Farven viser afsenderen.\nGuld: fra skolen til alle. Kobber: fra træneren til holdet. Grå: et opslag til hele holdet. Blå: privat – kun dig og træneren.\nVil du skrive, så tryk Skriv og vælg Til holdet eller Kun til træneren.\nStår der Skal accepteres på en besked, skal du åbne den og trykke Acceptér."
+      },
+      "calendar": {
+        "h": "Kalender og events",
+        "b": "Kalender har tre visninger: Liste, Sale og Uge. Mine viser kun dine hold.\nBook sal: du kan booke en ledig sal til at øve. Danseskolen skal godkende bookingen.\nEvents: tryk på et event for program og pakkeliste, og tryk Tilmeld.\nKoster eventet noget, betaler du med MobilePay og skriver den tekst, appen viser."
+      },
+      "profile": {
+        "h": "Profil, shop og notifikationer",
+        "b": "Dit billede øverst til højre: profilbillede, notifikationer, milepæle, hjælp og sprog.\nTasken: Stjerneshoppen med tøj og klippekort.\nKlokken: alle dine notifikationer.\nUnder Notifikationer vælger du selv, hvad du vil have besked om."
+      },
+      "multi": {
+        "h": "Flere hold eller roller",
+        "b": "Brug holdvælgeren lige under hilsenen på Hjem (den findes også øverst på Hold).\nDine hold står i grupper: Træner på, Hjælpetræner på og Danser på.\nTryk på det hold, du vil se. Hjem og Hold skifter med det samme.\nKalender → Mine viser alle dine hold på én gang."
+      },
+      "trouble": {
+        "h": "Hvis noget driller",
+        "b": "Kom koden ikke? Tjek spam-mappen, og at e-mailen er stavet rigtigt.\nMangler du et hold? Skriv til danseskolen.\nKan du ikke finde svaret her, så send feedback med knappen nedenfor."
+      }
     }
   },
   "adminGroup": {

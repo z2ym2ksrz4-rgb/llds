@@ -1239,3 +1239,5 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .card.list > label.checkrow:last-child { border-bottom:0; }
 label.checkrow input { flex:0 0 auto; width:20px; height:20px; margin:0; accent-color:#c9a24a; }
 label.checkrow > span { flex:1 1 auto; min-width:0; }
+/* Help → the dancers' guide as points */
+.guidepts { margin:0 0 14px; padding-left:18px; display:grid; gap:6px; } .guidepts li { line-height:1.45; }

@@ -839,6 +839,20 @@ MANIFEST.sort(key=lambda m: (_MAIN.index(m["key"]) if m["key"] in _MAIN else 99,
 open(os.path.join(ROOT, "src", "domain", "llds", "lib", "site-manifest.generated.json"), "w", encoding="utf-8").write(own_media(json.dumps(MANIFEST, ensure_ascii=False)))
 write("style.css", CSS)
 write("site.js", JS % {"url": SB_URL, "key": SB_KEY, "slug": SLUG, "base": BASE, "support": SUPPORT, "icon": ICON_ARROW.replace("%", "%%"), "catmap": json.dumps(CATALOG_MAP), "qrlib": QRLIB})
+# ---------------- guides: the role guides as plain web pages (noindex) – linked from the welcome mail and from Help in the app
+GUIDES = {"dansere": "til-dansere", "foraeldre": "til-foraeldre", "traenere": "til-traenere", "admin": "manual-til-line"}
+_gsrc = os.path.join(ROOT, "guides")
+if os.path.isdir(_gsrc):
+    _used = set()
+    for _slug, _f in GUIDES.items():
+        _frag = open(os.path.join(_gsrc, _f + ".html")).read()
+        _used |= set(re.findall(r'src="img/([^"]+)"', _frag))
+        _head, _body = _frag.split('<div class="page', 1)
+        _doc = ('<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+                '<meta name="robots" content="noindex,nofollow"><link rel="icon" href="' + BASE + '/favicon.png">' + _head + '</head><body><div class="page' + _body.replace('src="img/', 'src="' + BASE + '/vejledning/img/') + '</body></html>')
+        os.makedirs(os.path.join(OUT, "vejledning", _slug), exist_ok=True); open(os.path.join(OUT, "vejledning", _slug, "index.html"), "w").write(_doc)
+    os.makedirs(os.path.join(OUT, "vejledning", "img"), exist_ok=True)
+    for _n in _used: shutil.copy(os.path.join(_gsrc, "img", _n), os.path.join(OUT, "vejledning", "img", _n))
 shutil.copy(os.path.join(ROOT, "public", "favicon.png"), os.path.join(OUT, "favicon.png"))
 os.makedirs(os.path.join(OUT, "brand"), exist_ok=True); os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 for n in os.listdir(os.path.join(ROOT, "public", "brand")): shutil.copy(os.path.join(ROOT, "public", "brand", n), os.path.join(OUT, "brand", n))

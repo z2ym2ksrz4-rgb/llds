@@ -1749,6 +1749,55 @@
       "video": "Under Team → Choreography. On mini and kids teams parents see the videos; on junior and adult teams they are for the dancers only.",
       "write": "Everything is under Team → The team: messages from the school (gold), from the trainer (copper), the team's posts (grey) and your private conversations with the trainer (blue). Tap Write and choose the team or only the trainer. Anything that needs you is also on Home.",
       "child": "Yes, from age 13. Open My children in the menu behind your picture and tap “Grant login” – the child signs in with their own e-mail and sees only their own team. Under 13 you share your profile."
+    },
+    "guideTitle": "Guide for dancers",
+    "guideIntro": "The essentials of the app, point by point. Tap a point to unfold it.",
+    "guideFull": "Open the full guide with pictures (in Danish)",
+    "guide": {
+      "start": {
+        "h": "Getting started",
+        "b": "Open the app and type your email. Tap Send code.\nYou get a 6-digit code by email. Type it in the app – there is no password to remember.\nThe first time you fill in Create profile: name, date of birth and the teams you are on.\nThe school approves you, and you get an email when you are in.\nIf you are 13 or 14, your mum or dad must first approve your login in their app under Profile → Children."
+      },
+      "home": {
+        "h": "Home: what is happening now",
+        "b": "At the top is what needs you: a message to read or accept.\nThe week strip shows your days with training or events.\nThe card shows your next training with time, room and trainer.\nA number on a tab at the bottom means there is something new."
+      },
+      "absence": {
+        "h": "Report absence",
+        "b": "Tap the training – on the card on Home or in Calendar.\nTap Report absence. The trainer is told at once.\nIf a training is moved or cancelled, you get a message yourself."
+      },
+      "team": {
+        "h": "Your team",
+        "b": "Everything about the team is under the Team tab.\nChoreography: videos you can watch slowly, mirrored and in a loop.\nFolders: the team's pictures and videos.\nFormations: where you stand, picture by picture.\nDancers: who is on the team."
+      },
+      "audition": {
+        "h": "Audition",
+        "b": "Before each season everybody auditions for the audition teams – also you who are on the team today.\nSign-up: when it opens you get a message, and Home shows Sign up for audition.\nAudition: requirements, video and date appear on Home when the trainer sends them.\nAnswer: if you are picked, tap Accept the place. It is binding, but you do not pay yet.\nPayment: when the team is published, you join the team and get a payment request on Home.\nDuring the audition the team's page is hidden from all dancers.\nIf you are not picked, the school can offer you a place on another team. The offer is on Home.\nIf you are under 18, your parent accepts the place and pays. They are told at once."
+      },
+      "join": {
+        "h": "Sign up for a new team",
+        "b": "On Home: tap + Sign up for a new team and choose the team.\nIf you are 18 or older, you choose payment and pay with MobilePay.\nIf you are under 18, tap Send to my parent. Your parent signs you up and pays.\nIf a team says Audition, the only way in is through an audition."
+      },
+      "messages": {
+        "h": "Messages: who writes to whom",
+        "b": "Everything written is under Team → The team. The colour shows the sender.\nGold: from the school to everybody. Copper: from the trainer to the team. Grey: a post to the whole team. Blue: private – only you and the trainer.\nTo write, tap Write and choose To the team or Only to the trainer.\nIf a message says Must be accepted, open it and tap Accept."
+      },
+      "calendar": {
+        "h": "Calendar and events",
+        "b": "Calendar has three views: List, Rooms and Week. Mine shows only your teams.\nBook a room: you can book a free room to practise. The school must approve the booking.\nEvents: tap an event for programme and packing list, and tap Sign up.\nIf the event costs something, you pay with MobilePay and write the text the app shows."
+      },
+      "profile": {
+        "h": "Profile, shop and notifications",
+        "b": "Your picture at the top right: profile picture, notifications, milestones, help and language.\nThe bag: the shop with clothes and punch cards.\nThe bell: all your notifications.\nUnder Notifications you choose what you want to be told about."
+      },
+      "multi": {
+        "h": "Several teams or roles",
+        "b": "Use the team picker just below the greeting on Home (it is also at the top of Team).\nYour teams are grouped: Trainer of, Assistant of and Dancer on.\nTap the team you want to see. Home and Team switch at once.\nCalendar → Mine shows all your teams together."
+      },
+      "trouble": {
+        "h": "If something is not working",
+        "b": "No code? Check the spam folder and that the email is spelled correctly.\nMissing a team? Write to the school.\nIf you cannot find the answer here, send feedback with the button below."
+      }
     }
   },
   "adminGroup": {

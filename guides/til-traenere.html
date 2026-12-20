@@ -1,0 +1,116 @@
+<title>LL Backstage for trænere</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Outfit:wght@300;500&display=swap">
+<style>
+/* Layout: one calm reading column on white paper; each section = text beside one or two phone screens. Gold hairlines and
+   the app's own typefaces carry the LL Backstage look without colouring the page, so it prints cleanly. */
+:root {
+  --paper: #ffffff; --ink: #1b1815; --muted: #6a6257; --gold: #9c7a24; --gold-soft: #f4ecd8; --line: #e6dfcf; --phone: #141210; --note: #faf6ea;
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif; --body: "Outfit", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #131210; --ink: #f1ede4; --muted: #a9a195; --gold: #d9b862; --gold-soft: #2a2416; --line: #34302a; --phone: #000000; --note: #1c1a16; color-scheme: dark } }
+:root[data-theme="dark"] { --paper: #131210; --ink: #f1ede4; --muted: #a9a195; --gold: #d9b862; --gold-soft: #2a2416; --line: #34302a; --phone: #000000; --note: #1c1a16; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-weight: 300; font-size: 16px; line-height: 1.55; }
+.page { max-width: 860px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.mast { border-bottom: 1px solid var(--line); padding-bottom: 26px; margin-bottom: 8px; }
+.eyebrow { font-size: .72rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); font-weight: 500; display: flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ""; width: 34px; height: 1px; background: var(--gold); }
+h1 { font-family: var(--display); font-weight: 500; font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1.02; margin: 14px 0 12px; text-wrap: balance; }
+h1 em { font-style: italic; color: var(--gold); }
+.lead { font-size: 1.08rem; color: var(--muted); max-width: 62ch; margin: 0; }
+.meta { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+.toc { margin: 22px 0 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.toc-h { font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
+.toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 36px; }
+.toc li { break-inside: avoid; }
+.toc a { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; color: var(--ink); text-decoration: none; font-size: .92rem; }
+.toc a .no { color: var(--gold); font-size: .74rem; font-weight: 500; letter-spacing: .08em; min-width: 20px; }
+.toc a .dots { flex: 1; border-bottom: 1px dotted var(--line); transform: translateY(-3px); min-width: 12px; }
+.toc a .pg { font-size: .8rem; color: var(--muted); min-width: 14px; text-align: right; }
+.toc a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.mk { position: absolute; font-size: 1px; color: transparent; }
+@media (max-width: 560px) { .toc ol { columns: 1; } }
+section { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 36px; align-items: start; padding-block: 34px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.txt { min-width: 0; max-width: 62ch; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.9rem; line-height: 1.1; margin: 0 0 10px; text-wrap: balance; }
+h2 .n { font-family: var(--body); font-size: .72rem; letter-spacing: .22em; color: var(--gold); font-weight: 500; display: block; margin-bottom: 8px; }
+p { margin: 0 0 10px; }
+ol.steps { list-style: none; counter-reset: s; margin: 12px 0 10px; padding: 0; display: grid; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; }
+ol.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-size: .82rem; font-weight: 500; display: grid; place-items: center; }
+ul.pts { margin: 10px 0; padding-left: 18px; display: grid; gap: 6px; }
+ul.pts li::marker { color: var(--gold); }
+b, strong { font-weight: 500; }
+.note { background: var(--note); border-left: 2px solid var(--gold); padding: 10px 14px; font-size: .93rem; margin: 12px 0 0; }
+.keys { display: grid; gap: 7px; margin: 12px 0; padding: 0; list-style: none; }
+.keys li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.keys i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.k-school { background: #e2c77a; } .k-trainer { background: #e0936a; } .k-team { background: #8c8880; } .k-private { background: #7fb3d5; }
+.shots { display: flex; gap: 16px; align-items: flex-start; }
+figure.phone { margin: 0; width: 196px; }
+figure.phone .frame { background: var(--phone); border-radius: 26px; padding: 6px; box-shadow: 0 0 0 1px var(--line); }
+figure.phone img { display: block; width: 100%; height: auto; border-radius: 20px; }
+figure.phone figcaption { font-size: .76rem; color: var(--muted); margin-top: 8px; text-align: center; line-height: 1.35; }
+.foot { font-size: .82rem; color: var(--muted); padding-top: 22px; }
+@media (max-width: 720px) { section { grid-template-columns: minmax(0, 1fr); } .shots { justify-content: center; flex-wrap: wrap; } figure.phone { width: min(46vw, 200px); } }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --paper: #ffffff; --ink: #1b1815; --muted: #5d564c; --gold: #8a6a1c; --gold-soft: #f4ecd8; --line: #d9d1bf; --phone: #141210; --note: #faf6ea; color-scheme: light }
+  @page { size: A4; margin: 15mm 14mm; }
+  body { font-size: 10.5pt; } .page { max-width: none; padding: 0; } .toc a { font-size: 9.5pt; padding: 2pt 0; }
+  section { break-inside: avoid; padding-block: 16pt; gap: 14pt 22pt; grid-template-columns: minmax(0, 1fr) auto; }
+  figure.phone { width: 128pt; } h1 { font-size: 30pt; } h2 { font-size: 17pt; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+<div class="page">
+<header class="mast"><div class="eyebrow">LL Backstage · vejledning</div><h1>Til <em>trænere</em></h1><p class="lead">Dit hold samlet ét sted: beskeder, afbud, vikar, videoer og formationer. Her er det, du skal bruge for at gøre holdet klar og køre hverdagen.</p>
+<p class="meta">LL Dance Studio · passer til appen pr. 20. december 2026 · skærmbillederne viser demodata</p>
+<nav class="toc" aria-label="Indhold"><div class="toc-h">Indhold</div><ol><li><a href="#s1"><span class="no">01</span><span>Kom i gang</span><span class="dots"></span><span class="pg" data-pg="s1"></span></a></li><li><a href="#s2"><span class="no">02</span><span>Gør holdet klar</span><span class="dots"></span><span class="pg" data-pg="s2"></span></a></li><li><a href="#s3"><span class="no">03</span><span>Skriv til holdet</span><span class="dots"></span><span class="pg" data-pg="s3"></span></a></li><li><a href="#s4"><span class="no">04</span><span>Træninger, afbud og vikar</span><span class="dots"></span><span class="pg" data-pg="s4"></span></a></li><li><a href="#s5"><span class="no">05</span><span>Audition på dit hold</span><span class="dots"></span><span class="pg" data-pg="s5"></span></a></li><li><a href="#s6"><span class="no">06</span><span>Dansere og indhold</span><span class="dots"></span><span class="pg" data-pg="s6"></span></a></li><li><a href="#s7"><span class="no">07</span><span>Har du flere hold eller roller?</span><span class="dots"></span><span class="pg" data-pg="s7"></span></a></li><li><a href="#s8"><span class="no">08</span><span>Tre regler</span><span class="dots"></span><span class="pg" data-pg="s8"></span></a></li></ol></nav></header>
+<section id="s1"><div class="txt"><h2><span class="n">01</span>Kom i gang</h2><ol class="steps">
+<li><span>Gå ind på <b>lldancestudio.dk</b> på telefonen og tryk <b>Åbn LL Backstage</b>. I App Store og Google Play hedder appen “LL Dance Studio”.</span></li>
+<li><span>Skriv din e-mail. Tryk <b>Send kode</b>.</span></li>
+<li><span>Du får en 6-cifret kode på mail. Skriv den i appen. Der er ingen adgangskode at huske.</span></li>
+<li><span><b>Første gang</b> udfylder du <b>Opret profil</b>: navn, fødselsdato, at du er træner, og de hold, du har.</span></li>
+<li><span>Danseskolen godkender dig. Du får en mail, når du er inde.</span></li>
+<li><span>Svar på, om du må være med på billeder og video i appen, og sig ja til notifikationer, så du får besked, når en træning flyttes eller aflyses.</span></li></ol></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/login.jpg" alt="Login med e-mail og kode" loading="lazy"></div><figcaption>Login med e-mail og kode</figcaption></figure></div></section><section id="s2"><div class="txt"><h2><span class="n">02</span>Gør holdet klar</h2><p>Før dine dansere kommer ind i appen, skal holdet have fire ting. De står som tjekliste øverst under fanen <b>Hold</b>.</p>
+<ol class="steps"><li><span><b>En velkomstbesked.</b> Fortæl kort, hvad I bruger appen til på holdet.</span></li>
+<li><span><b>Holdets billede.</b> Det vises øverst på holdets side og på dansernes Hjem.</span></li>
+<li><span><b>Tre billeder til forsiden.</b></span></li>
+<li><span><b>Det første indhold:</b> en video, en mappe eller et billede.</span></li></ol>
+<p>Tryk på et punkt for at gå direkte til det. Når listen er grøn, er holdet klar til, at dansere og forældre opretter sig.</p></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-ready.jpg" alt="Tjeklisten på holdets side" loading="lazy"></div><figcaption>Tjeklisten på holdets side</figcaption></figure></div></section><section id="s3"><div class="txt"><h2><span class="n">03</span>Skriv til holdet</h2><p>Alt, der bliver skrevet, står under Hold → <b>Holdet</b>. Farven viser afsenderen.</p><ul class="keys"><li><i class="k-school"></i><span><b>Guld:</b> fra skolen til alle.</span></li><li><i class="k-trainer"></i><span><b>Kobber:</b> fra træneren til holdet.</span></li><li><i class="k-team"></i><span><b>Grå:</b> et opslag til hele holdet.</span></li><li><i class="k-private"></i><span><b>Blå:</b> privat – kun dig og træneren.</span></li></ul><p>Tryk <b>Skriv</b> og vælg:</p><ul class="pts">
+<li><b>Besked til holdet</b> – din officielle besked. Vælg, om den skal læses eller accepteres. Åbn beskeden bagefter for at se, hvem der mangler.</li>
+<li><b>Til holdet</b> – et almindeligt opslag med tekst og billeder, som alle kan kommentere.</li>
+<li><b>Privat samtale</b> – kun dig og dem, du vælger.</li></ul>
+<p class="note">Skriver en danser eller forælder til dig, står det som en blå linje i listen, og Hold-fanen får et tal. Linket <b>Trænerrummet</b> under listen er kun for trænere.</p></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-stream.jpg" alt="“Holdet”" loading="lazy"></div><figcaption>“Holdet”</figcaption></figure><figure class="phone"><div class="frame"><img src="img/t-write.jpg" alt="Tryk Skriv" loading="lazy"></div><figcaption>Tryk Skriv</figcaption></figure></div></section><section id="s4"><div class="txt"><h2><span class="n">04</span>Træninger, afbud og vikar</h2><p>Tryk på en af dine træninger i <b>Kalender</b> for at åbne den.</p><ul class="pts">
+<li><b>Afbud:</b> du ser, hvem der har meldt afbud. Alle andre tælles som mødt, når træningen er slut.</li>
+<li><b>Flyt eller aflys:</b> holdet får besked med det samme.</li>
+<li><b>Søg vikar:</b> alle trænere får besked, og en anden kan tage træningen.</li>
+<li><b>Timeplan:</b> skriv, hvad der skal ske. Vikaren ser den.</li>
+<li><b>Klippekort-hold:</b> her registrerer du selv fremmødet, og der trækkes et klip pr. danser.</li></ul>
+<p class="note">Du kan kun flytte, aflyse og søge vikar på dine egne træninger. Står der “Vikar søges” på Hjem, kan du trykke <b>Jeg tager den som vikar</b>.</p></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-cal.jpg" alt="Kalender → Sale" loading="lazy"></div><figcaption>Kalender → Sale</figcaption></figure><figure class="phone"><div class="frame"><img src="img/t-home.jpg" alt="Din næste træning" loading="lazy"></div><figcaption>Din næste træning</figcaption></figure></div></section><section id="s5"><div class="txt"><h2><span class="n">05</span>Audition på dit hold</h2><p>En audition følger fire trin. Du ser dem øverst, når du åbner <b>Audition</b> på holdets side.</p>
+<ol class="steps"><li><span><b>Tilmelding.</b> Administratoren åbner. Holdet bliver skjult for dansere og forældre, så du kan arbejde frit.</span></li>
+<li><span><b>Bedømmelse.</b> Skriv krav, læg en video op og vælg audition-dagen. Åbn hver danser og giv 1–5 for teknik, udtryk og potentiale, og skriv en note.</span></li>
+<li><span><b>Svar.</b> Administratoren sender udtagelserne. Danserne (eller deres forældre) accepterer bindende.</span></li>
+<li><span><b>Offentliggjort.</b> Administratoren offentliggør. De accepterede kommer på holdet, og alle kan se holdet igen.</span></li></ol>
+<ul class="pts"><li><b>Mens holdet er skjult,</b> ser kun du, holdets øvrige trænere og administratoren holdets side. Andre ser kun, at salen er optaget.</li>
+<li><b>Alle skal til audition</b> før hver sæson – også dem, der er på holdet i dag.</li>
+<li><b>Du kan ikke</b> åbne eller lukke tilmelding, sende udtagelser eller offentliggøre. Det gør administratoren.</li></ul></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-skjult.jpg" alt="Holdet er skjult" loading="lazy"></div><figcaption>Holdet er skjult</figcaption></figure><figure class="phone"><div class="frame"><img src="img/t-audition-liste.jpg" alt="Bedøm danserne" loading="lazy"></div><figcaption>Bedøm danserne</figcaption></figure></div></section><section id="s6"><div class="txt"><h2><span class="n">06</span>Dansere og indhold</h2><ul class="pts"><li><b>Dansere:</b> listen med telefon og sms til danseren eller forældrene. Her giver du også emblemer.</li>
+<li><b>Koreografi:</b> upload videoer (højst 200 MB hver) og skriv noter til dem.</li>
+<li><b>Mapper:</b> billeder fra træning og shows.</li>
+<li><b>Formationer:</b> tegn opstillinger billede for billede. Danserne kan afspille dem.</li>
+<li><b>Billeder til forsiden:</b> vælg dem under “Mere om holdet”.</li>
+<li><b>Book sal</b> i Kalender: dine bookinger er godkendt med det samme.</li></ul>
+<p class="note">Er du hjælpetræner, har du fremmøde, timeplan og beskeder, men kan ikke rette holdets profil og indhold.</p></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-dancers.jpg" alt="Dansere" loading="lazy"></div><figcaption>Dansere</figcaption></figure></div></section><section id="s7"><div class="txt"><h2><span class="n">07</span>Har du flere hold eller roller?</h2><p>Træner du flere hold, danser du selv, eller har du et barn i studiet? Så bruger du <b>holdvælgeren</b> lige under hilsenen på Hjem (den findes også øverst på Hold).</p>
+<ol class="steps"><li><span>Tryk på feltet med holdets navn.</span></li>
+<li><span>Holdene står i grupper: <b>Træner på</b>, <b>Hjælpetræner på</b>, <b>Danser på</b> og <b>Forælder til</b>.</span></li>
+<li><span>Tryk på et hold. Hjem og Hold skifter til det hold og den rolle.</span></li></ol>
+<ul class="pts"><li><b>Tjek holdets navn, før du skriver.</b> “Skriv” sender til det hold, du har valgt.</li>
+<li><b>Kalender → Mine</b> viser alle dine hold samlet, og Uge giver overblikket over hele ugen.</li>
+<li><b>Tallet på Hold-fanen</b> tæller nyt fra alle dine hold.</li>
+<li>På et hold, hvor du er danser eller forælder, har du ikke trænerens knapper.</li></ul></div><div class="shots"><figure class="phone"><div class="frame"><img src="img/t-picker.jpg" alt="To hold som træner" loading="lazy"></div><figcaption>To hold som træner</figcaption></figure><figure class="phone"><div class="frame"><img src="img/m-jonas.jpg" alt="Træner og danser" loading="lazy"></div><figcaption>Træner og danser</figcaption></figure></div></section><section id="s8"><div class="txt"><h2><span class="n">08</span>Tre regler</h2><ul class="pts">
+<li>Vigtige beskeder sendes i appen – ikke både i appen og på Facebook. Ellers lærer ingen at kigge i appen.</li>
+<li>Billeder og video af børn deles kun på holdets egne sider i appen.</li>
+<li>Kan en forælder ikke logge ind, så henvis til danseskolen. Du skal ikke løse det selv.</li></ul></div></section>
+<p class="foot">LL Backstage er LL Dance Studios app for dansere, forældre og trænere. Hjælp i appen: dit billede øverst → Hjælp.</p>
+</div>
