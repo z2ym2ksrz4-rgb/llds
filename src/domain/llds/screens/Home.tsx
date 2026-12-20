@@ -55,6 +55,9 @@ export function Home() {
   const [open, setOpen] = useState<Session | null>(null);
   const [openEvent, setOpenEvent] = useState<Event | null>(null);
   const [join, setJoin] = useState(false);
+  const [joinRef, setJoinRef] = useState<{ team: string; who: string | null } | null>(null);   // a child asked the parent to sign up: open that team for that child
+  const pendingJoin = useNav((n) => n.pendingRef);
+  useEffect(() => { const r = useNav.getState().pendingRef; if (r?.join_team) { const team = r.join_team; const who = r.join_who || null; useNav.setState({ pendingRef: null }); setJoinRef({ team, who }); setJoin(true); } }, [pendingJoin]);
   const [selDay, setSelDay] = useState<string | null>(null);   // week strip: tapped day folds its programme out
   const [toast, setToast] = useState<string | null>(null);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
@@ -117,7 +120,6 @@ export function Home() {
 
   /* hero image: the viewed person's own team photo (Line's) → next event's image → school default → art */
   const selTeam = selectedTeamId ? me.teams.find((x) => x.id === selectedTeamId && (teamIds.has(x.id) || me.person.is_admin)) : undefined;   // the team chosen in the picker – follows the hat (own team / child's team)
-  const [stripHint, setStripHint] = useState(() => { try { return !localStorage.getItem("llds_strip_hint"); } catch { return false; } });
   const firstTeam = selTeam ?? me.teams.find((x) => teamIds.has(x.id));
   // the team's chosen top picture wins – whether it is one of Line's photos (http) or a catalogue picture picked in Admin → Hold ("art/catalog/…"); then the team's own photos, then the about-picture
   const ownPhoto = firstTeam?.cover_url || firstTeam?.photos?.[0] || firstTeam?.about_url || null;
@@ -218,13 +220,12 @@ next: () => (<>
       {(!isAdmin || me.teams.length > 0) && <TeamPicker />}
     </>),
     strip: () => (<>
-      {!me.person.supervised_by && signupsOpen && <button type="button" className="ghost small home-join" data-testid="home-join" onClick={() => setJoin(true)}>+ {t("pay.join")}</button>}
+      {signupsOpen && <button type="button" className="ghost small home-join" data-testid="home-join" onClick={() => setJoin(true)}>+ {t("pay.join")}</button>}
       {/* week strip: the dots follow the team chosen above – its trainings and events */}
       {!isAdmin && teamIds.size === 0 && <div className="card welcomecard" data-testid="welcome-card"><div className="eyebrow gold">{t("home.welcomeTitle")}</div><ol className="steps3"><li>{t("home.welcome1")}</li><li>{t("home.welcome2")}</li><li>{t("home.welcome3")}</li></ol>{!me.person.supervised_by && signupsOpen && <button type="button" className="cta" onClick={() => setJoin(true)}>{t("pay.join")}</button>}</div>}
-      {(!isAdmin || teamIds.size > 0) && <div className="weekstrip" data-testid="weekstrip" title={t("home.stripHint")}>
+      {(!isAdmin || teamIds.size > 0) && <div className="weekstrip" data-testid="weekstrip">
         {strip.map((d) => { const key = d.toDateString(); const n = week.filter((w) => new Date(w.at).toDateString() === key).length || sessions.filter((x) => x.team_id === teamId && !x.cancelled && new Date(x.starts_at).toDateString() === key).length; return <button type="button" key={key} className={"d" + (key === today ? " today" : "") + (n ? " has" : "") + (selDay === key ? " sel" : "")} onClick={() => setSelDay(selDay === key ? null : key)} aria-pressed={selDay === key} aria-label={`${DAY_LONG[(d.getDay() + 6) % 7]} ${d.getDate()}. · ${n ? t("home.stripHas", { count: n }) : t("home.stripNone")}`} title={n ? t("home.stripHas", { count: n }) : t("home.stripNone")}><small>{DAY_SHORT[(d.getDay() + 6) % 7]}</small><b>{d.getDate()}</b><i /></button>; })}
       </div>}
-      {stripHint && (!isAdmin || teamIds.size > 0) && <p className="tiny muted striphint" data-testid="strip-hint">{t("home.stripHint")} <button type="button" className="linklike" onClick={() => { setStripHint(false); try { localStorage.setItem("llds_strip_hint", "1"); } catch { /* ignore */ } }}>{t("common.ok")}</button></p>}
       {selDay && (() => { const items = week.filter((w) => new Date(w.at).toDateString() === selDay); return (
         <div className="daypanel list" data-testid="day-panel">
           <div className="eyebrow gold">{dateLabel(items[0]?.at ?? new Date(selDay).toISOString())}</div>
@@ -303,7 +304,7 @@ next: () => (<>
         </div>
       )}
 
-      {join && <JoinTeam onClose={() => { setJoin(false); void load(); }} toast={say} />}
+      {join && <JoinTeam initialTeam={joinRef?.team} initialWho={joinRef?.who} onClose={() => { setJoin(false); setJoinRef(null); void load(); }} toast={say} />}
       {openEvent && <EventSheet event={openEvent} staff={isStaff} onClose={() => { setOpenEvent(null); void load(); }} onChanged={() => void load()} toast={say} />}
       {open && <SessionSheet session={open} absences={absences} onClose={() => setOpen(null)} onChanged={() => void load()} toast={say} />}
       <Toast msg={toast} />

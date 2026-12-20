@@ -49,7 +49,9 @@ export type AuditionCandidate = { id: string; team_id: string; person_id: string
   /** a place on another team offered by the administrator to a dancer who was not picked (0089); the dancer sees it once it is sent */
   offer_team_id?: string | null; offer_team_name?: string | null; offer_status?: "offered" | "accepted" | "declined" | null; offer_sent_at?: string | null;
   /** the payment request went out (when the team was published); pay_due = accepted, requested and no payment chosen yet */
-  pay_requested_at?: string | null; pay_due?: boolean };
+  pay_requested_at?: string | null; pay_due?: boolean;
+  /** the dancer is under 18 and has a parent in the app: the parent answers a binding place and pays (0091) */
+  needs_parent?: boolean };
 export type Feedback = { id: string; person_id: string | null; person_name: string | null; mood: "love" | "ok" | "meh"; body: string; context: string | null; created_at: string; read_at: string | null };
 
 /** What a payment is for – decides which MobilePay box it goes to. */
@@ -511,6 +513,10 @@ export interface Api {
   auditionLeavers(teamId: string): Promise<{ person_id: string; name: string; reason: "not_selected" | "no_answer" }[]>;
   /** admin: publish a hidden team; the listed dancers (from auditionLeavers) leave it first. Returns how many left. */
   publishTeam(teamId: string, removeIds: string[], requestPay?: boolean): Promise<{ removed: number; pay_requests: number }>;
+  /** am I under 18 with a parent in the app? Then the parent signs me up, answers a binding place and pays. */
+  needsParent(personId: string): Promise<boolean>;
+  /** a dancer under 18 asks the parents to sign up and pay for a team; returns how many parents were told (0 = already asked today) */
+  askParentSignup(teamId: string, personId: string): Promise<number>;
   /** admin: cancel the round before any answer is sent – sign-ups of the round are removed, the team is visible again, nobody is told */
   auditionCancelRound(teamId: string): Promise<number>;
   /** admin: send the payment request to the accepted dancers who have not got one (publishTeam does it by default) */

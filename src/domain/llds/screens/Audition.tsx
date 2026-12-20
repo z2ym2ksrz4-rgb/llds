@@ -223,6 +223,7 @@ export function AuditionCards() {
   };
   const who = (pid: string) => (pid === me.person.id ? null : me.children.find((c) => c.id === pid)?.first_name ?? null);
   const team = accepting ? teams.find((x) => x.id === accepting.team_id) : null; const payTeam = paying ? teams.find((x) => x.id === paying.team_id) : null;
+  const parentAnswers = (c: AuditionCandidate) => !!c.needs_parent && c.person_id === me.person.id;   // under 18: the parent answers and pays
   const hiddenTeam = (c: AuditionCandidate) => !!teams.find((x) => x.id === c.team_id)?.hidden;
   // nothing to do yet (just applied / waitlisted / declined) → one quiet line; the full cards only when the trainer has sent something or a decision is due
   const active = cands.filter((c) => c.status === "invited" || c.status === "selected" || (c.status === "waitlist" && !!c.audition_sent_at) || c.offer_status === "offered" || c.pay_due || (c.status === "accepted" && hiddenTeam(c)));
@@ -250,14 +251,15 @@ export function AuditionCards() {
               {c.audition_video_url && <video src={c.audition_video_url} controls playsInline preload="metadata" style={{ width: "100%", borderRadius: 12, background: "#000" }} data-testid="audition-brief-video" />}
             </>)}
             {c.offer_status === "offered" && c.offer_sent_at && <div className="offerbox" data-testid="audition-offer-card"><strong>{t("audition.offerTitle", { team: c.offer_team_name })}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t("audition.offerBody", { team: c.offer_team_name })}</p>
-              <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-offer-accept" onClick={() => setOfferFor(c)}>{t("audition.offerYes")}</button><button className="ghost small" onClick={() => void respondOffer(c, false)}>{t("audition.decline")}</button></div></div>}
+              {parentAnswers(c) ? <p className="small" style={{ margin: 0 }} data-testid="audition-parent-answers">{t("audition.parentAnswers")}</p> : <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-offer-accept" onClick={() => setOfferFor(c)}>{t("audition.offerYes")}</button><button className="ghost small" onClick={() => void respondOffer(c, false)}>{t("audition.decline")}</button></div>}</div>}
             {c.offer_status === "accepted" && <div className="small ok">{t("audition.offerAccepted", { team: c.offer_team_name })}</div>}
             {(() => { const tm = teams.find((x) => x.id === c.team_id); if (!tm || c.status === "declined" || c.status === "withdrawn") return null;
               const st = c.pay_due || (c.status === "accepted" && !tm.hidden) ? "published" : c.results_sent_at ? "answers" : stageOf(tm) === "signup" ? "signup" : "review";
               return <AuditionSteps stage={st} kind="dancer" />; })()}
             {c.status === "accepted" && hiddenTeam(c) && <p className="small ok" style={{ margin: 0 }} data-testid="audition-bound">{t("audition.boundLine")}</p>}
-            {c.pay_due && <div className="offerbox" data-testid="audition-pay-card"><strong>{t("audition.payTitle", { team: c.team_name })}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t("audition.payBody")}</p><button className="cta small" data-testid="audition-pay" onClick={() => setPaying(c)}>{t("audition.payBtn")}</button></div>}
-            {c.status === "selected" && <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-accept" onClick={() => setAccepting(c)}>{t("audition.accept")}</button><button className="ghost small" onClick={() => void respond(c, false)}>{t("audition.decline")}</button></div>}
+            {c.pay_due && <div className="offerbox" data-testid="audition-pay-card"><strong>{t("audition.payTitle", { team: c.team_name })}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t(parentAnswers(c) ? "audition.parentPays" : "audition.payBody")}</p>{!parentAnswers(c) && <button className="cta small" data-testid="audition-pay" onClick={() => setPaying(c)}>{t("audition.payBtn")}</button>}</div>}
+            {c.status === "selected" && parentAnswers(c) && <p className="small" style={{ margin: 0 }} data-testid="audition-parent-answers">{t("audition.parentAnswers")}</p>}
+            {c.status === "selected" && !parentAnswers(c) && <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-accept" onClick={() => setAccepting(c)}>{t("audition.accept")}</button><button className="ghost small" onClick={() => void respond(c, false)}>{t("audition.decline")}</button></div>}
           </div>))}
       </ScrollList>
       {accepting && team && (

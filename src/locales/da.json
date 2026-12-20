@@ -256,8 +256,7 @@
     "welcomeTitle": "Velkommen – sådan kommer du i gang",
     "welcome1": "Tilmeld dig eller dit barn et hold.",
     "welcome2": "Slå notifikationer til, så du får besked om aflysninger og beskeder.",
-    "welcome3": "Se ugens træninger under Kalender.",
-    "stripHint": "Prik = træning eller event den dag. Tryk på en dag for at se den."
+    "welcome3": "Se ugens træninger under Kalender."
   },
   "admin": {
     "users": "Nye brugere",
@@ -1101,7 +1100,6 @@
     "openFilter": "Åbne",
     "closedToast": "Tilmelding er lukket lige nu.",
     "auditionToast": "Holdet optager kun via audition.",
-    "childCannot": "Tilmelding til nye hold klares af dine forældre – bed dem gøre det fra deres app.",
     "allClosed": "Tilmelding er lukket for alle hold lige nu – du kan stadig se holdene.",
     "closedChip": "lukket",
     "otherTeam": "Vælg et andet hold",
@@ -1134,7 +1132,12 @@
     "punchNext": "Holdet kræver ingen tilmelding. Køb et klippekort, og mød op – ét klip pr. gang.",
     "noPriceNext": "Holdet har ingen sæsonpris, så der er ingen tilmelding her. Spørg danseskolen, hvis du er i tvivl.",
     "punchBuy": "Køb klippekort",
-    "ownHint": "Scan koden, eller åbn MobilePay, og skriv selv beløbet ({{amount}} kr.) og referencen herunder."
+    "ownHint": "Scan koden, eller åbn MobilePay, og skriv selv beløbet ({{amount}} kr.) og referencen herunder.",
+    "viaParentTitle": "Din forælder tilmelder og betaler",
+    "viaParentBody": "Du er under 18, så tilmelding til {{team}} skal gøres af din forælder. Tryk her, så får de besked med det samme.",
+    "viaParentBtn": "Send til min forælder",
+    "viaParentSent": "Sendt. Din forælder har fået besked i appen og på mail.",
+    "parentToldAudition": "Din forælder har fået besked."
   },
   "milestones": {
     "title": "Milepæle",
@@ -1725,7 +1728,9 @@
     "payBtn": "Vælg betaling",
     "payEyebrow": "Betaling",
     "payIntro": "Vælg betaling for {{name}}.",
-    "payConfirm": "Gå til betaling"
+    "payConfirm": "Gå til betaling",
+    "parentAnswers": "Du er under 18, så det er din forælder, der svarer. De har fået besked i appen og på mail.",
+    "parentPays": "Holdet er offentliggjort. Din forælder har fået betalingsanmodningen."
   },
   "help": {
     "title": "Hjælp",

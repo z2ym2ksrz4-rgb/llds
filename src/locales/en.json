@@ -256,8 +256,7 @@
     "welcomeTitle": "Welcome – how to get started",
     "welcome1": "Sign yourself or your child up for a team.",
     "welcome2": "Turn on notifications to hear about cancellations and messages.",
-    "welcome3": "See this week's trainings under Calendar.",
-    "stripHint": "Dot = training or event that day. Tap a day to see it."
+    "welcome3": "See this week's trainings under Calendar."
   },
   "admin": {
     "users": "New users",
@@ -1101,7 +1100,6 @@
     "openFilter": "Open",
     "closedToast": "Sign-up is closed right now.",
     "auditionToast": "This team admits by audition only.",
-    "childCannot": "Signing up for new teams is done by your parents – ask them to do it from their app.",
     "allClosed": "Sign-up is closed for all teams right now – you can still browse them.",
     "closedChip": "closed",
     "otherTeam": "Choose another team",
@@ -1134,7 +1132,12 @@
     "punchNext": "No sign-up needed. Buy a punch card and show up – one punch per class.",
     "noPriceNext": "This team has no season price, so there is no sign-up here. Ask the dance school if in doubt.",
     "punchBuy": "Buy a punch card",
-    "ownHint": "Scan the code or open MobilePay, and enter the amount (DKK {{amount}}) and the reference below yourself."
+    "ownHint": "Scan the code or open MobilePay, and enter the amount (DKK {{amount}}) and the reference below yourself.",
+    "viaParentTitle": "Your parent signs you up and pays",
+    "viaParentBody": "You are under 18, so a parent has to sign you up for {{team}}. Tap here and they are told at once.",
+    "viaParentBtn": "Send to my parent",
+    "viaParentSent": "Sent. Your parent has been told in the app and by email.",
+    "parentToldAudition": "Your parent has been told."
   },
   "milestones": {
     "title": "Milestones",
@@ -1725,7 +1728,9 @@
     "payBtn": "Choose payment",
     "payEyebrow": "Payment",
     "payIntro": "Choose payment for {{name}}.",
-    "payConfirm": "Go to payment"
+    "payConfirm": "Go to payment",
+    "parentAnswers": "You are under 18, so your parent answers. They have been told in the app and by email.",
+    "parentPays": "The team is published. Your parent has received the payment request."
   },
   "help": {
     "title": "Help",

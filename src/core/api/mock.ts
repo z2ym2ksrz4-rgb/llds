@@ -89,6 +89,9 @@ const buildMe = (person: Person): Me => {
   const memberships = S.memberships.filter((m) => ids.includes(m.person_id));
   return { person, children, memberships, teams: person.status === "approved" ? S.teams : [] };
 };
+/** under 18 with a parent in the app (as needs_parent on the server, 0091) */
+const needsParent = (pid: string) => { const p = S.persons.find((x) => x.id === pid); if (!p || !S.guardians.some((g) => g.child_id === pid)) return false;
+  const age = p.birth_date ? Math.floor((Date.now() - new Date(p.birth_date).getTime()) / 31557600000) : p.birth_year ? new Date().getFullYear() - p.birth_year : null; return age != null && age < 18; };
 /** team.audition_stage, as the server trigger keeps it (0090) */
 const restage = () => { for (const tm of S.teams ?? []) { if (tm.admission !== "audition") { tm.audition_stage = "none"; continue; }
   const sent = (S.auditions ?? []).some((c) => c.team_id === tm.id && c.results_sent_at);
@@ -215,7 +218,7 @@ export const mockApi: Api = {
   async listAuditionCandidates(teamId) {
     const me = meRow()!; const mine = new Set([me.id, ...S.guardians.filter((g) => g.parent_id === me.id).map((g) => g.child_id)]);
     const staffOf = (tid: string) => me.is_admin || S.memberships.some((m) => m.person_id === me.id && m.team_id === tid && m.role !== "dancer");
-    return (S.auditions ?? []).filter((c) => (!teamId || c.team_id === teamId) && (staffOf(c.team_id) || mine.has(c.person_id))).map((c) => { const tm = S.teams.find((x) => x.id === c.team_id)!; const ev = S.Y.events?.find((e) => e.id === tm.audition_event_id); const seeOffer = !!c.offer_sent_at || me.is_admin; return { ...c, pay_due: c.status === "accepted" && !!c.pay_requested_at && !tm.hidden && !(c as { pay_chosen?: boolean }).pay_chosen, offer_team_id: seeOffer ? c.offer_team_id ?? null : null, offer_team_name: seeOffer ? c.offer_team_name ?? null : null, offer_status: seeOffer ? c.offer_status ?? null : null, audition_video_url: tm.audition_video_url ?? null, audition_text: tm.audition_text ?? null, audition_event_id: tm.audition_event_id ?? null, audition_sent_at: tm.audition_sent_at ?? null, audition_at: ev?.starts_at ?? null, audition_place: ev?.place ?? null }; });
+    return (S.auditions ?? []).filter((c) => (!teamId || c.team_id === teamId) && (staffOf(c.team_id) || mine.has(c.person_id))).map((c) => { const tm = S.teams.find((x) => x.id === c.team_id)!; const ev = S.Y.events?.find((e) => e.id === tm.audition_event_id); const seeOffer = !!c.offer_sent_at || me.is_admin; return { ...c, needs_parent: needsParent(c.person_id), pay_due: c.status === "accepted" && !!c.pay_requested_at && !tm.hidden && !(c as { pay_chosen?: boolean }).pay_chosen, offer_team_id: seeOffer ? c.offer_team_id ?? null : null, offer_team_name: seeOffer ? c.offer_team_name ?? null : null, offer_status: seeOffer ? c.offer_status ?? null : null, audition_video_url: tm.audition_video_url ?? null, audition_text: tm.audition_text ?? null, audition_event_id: tm.audition_event_id ?? null, audition_sent_at: tm.audition_sent_at ?? null, audition_at: ev?.starts_at ?? null, audition_place: ev?.place ?? null }; });
   },
   async auditionOffer(aid, teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const c = (S.auditions ?? []).find((x) => x.id === aid); if (!c) return;
     c.offer_team_id = teamId; c.offer_team_name = teamId ? S.teams.find((x) => x.id === teamId)?.name ?? null : null; c.offer_status = teamId ? "offered" : null; c.offer_sent_at = null;
@@ -229,6 +232,9 @@ export const mockApi: Api = {
     const go = new Set(leavers(teamId).map((l) => l.id).filter((pid) => removeIds.includes(pid))); const before = S.memberships.length;
     S.memberships = S.memberships.filter((m) => !(m.team_id === teamId && m.role === "dancer" && go.has(m.person_id))); const removed = before - S.memberships.length; tm.hidden = false; admit(teamId);
     const pay_requests = requestPay ? requestPayment(teamId) : 0; save(); emit(); return { removed, pay_requests }; },
+  async needsParent(personId) { return needsParent(personId); },
+  async askParentSignup(teamId, personId) { const me = S.persons.find((x) => x.id === personId)!; const tm = S.teams.find((x) => x.id === teamId)!; const ps = S.guardians.filter((g) => g.child_id === me.id).map((g) => g.parent_id); if (!ps.length) throw new Error("no parent");
+    for (const pid of ps) notify(pid, "message", `${me.first_name} vil gerne tilmeldes ${tm.name}`, `Åbn appen og tryk Tilmeld hold på forsiden – så tilmelder og betaler du for ${me.first_name}.`, { join_team: teamId, person_id: me.id }); save(); emit(); return ps.length; },
   async auditionCancelRound(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const tm = S.teams.find((x) => x.id === teamId); if (!tm) throw new Error("team not found");
     if ((S.auditions ?? []).some((c) => c.team_id === teamId && c.results_sent_at)) throw new Error("answers already sent");
     const before = (S.auditions ?? []).length; S.auditions = (S.auditions ?? []).filter((c) => c.team_id !== teamId); tm.audition_open = false; tm.hidden = false; save(); emit(); return before - S.auditions.length; },
