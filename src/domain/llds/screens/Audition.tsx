@@ -10,14 +10,17 @@ import { dateLabel, hm } from "../lib/time";
 import { JoinTeam, PlanChips, type Plan } from "./Payments";
 import { PublishSheet, publishMsg } from "../components/HiddenTeam";
 import { humanize } from "@/core/errors";
+import { AuditionSteps } from "../components/AuditionSteps";
+import { stageOf } from "../lib/audition";
 
 const SCORE_KEYS = ["technique", "expression", "potential"] as const;
 const total = (c: AuditionCandidate) => SCORE_KEYS.reduce((n, k) => n + (c.scores?.[k] ?? 0), 0);
 
 /** Trainer/admin module for one audition team: brief (video + requirements + event) → send to applicants; score candidates 1–5 in the hall;
  *  decide (udtaget / venteliste / ikke denne gang) and send results. Built for a phone in the hall: big chips, sort by score. */
-export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () => void; toast: (m: string) => void }) {
+export function AuditionAdmin({ team: team0, onBack, toast }: { team: Team; onBack: () => void; toast: (m: string) => void }) {
   const { t } = useTranslation();
+  const [team, setTeam] = useState<Team>(team0);   // the stage changes while the screen is open
   const [cands, setCands] = useState<AuditionCandidate[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [video, setVideo] = useState(team.audition_video_url ?? "");
@@ -30,7 +33,7 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
   const [sort, setSort] = useState<"name" | "score">("name");
   const [confirmRound, setConfirmRound] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const load = useCallback(async () => { const [c, e] = await Promise.all([api.listAuditionCandidates(team.id), api.listEvents().catch(() => [] as Event[])]); setCands(c); setEvents(e); }, [team.id]);
+  const load = useCallback(async () => { const [c, e, ts] = await Promise.all([api.listAuditionCandidates(team0.id), api.listEvents().catch(() => [] as Event[]), api.listTeams().catch(() => [] as Team[])]); setCands(c); setEvents(e); const cur = ts.find((x) => x.id === team0.id); if (cur) setTeam({ ...cur }); }, [team0.id]);
   useEffect(() => { void load(); }, [load]);
   /* the requirements are not in the team row any more (every member can read that) – fetch them for the team's trainers */
   useEffect(() => { let on = true; void api.auditionGetBrief(team.id).then((b) => { if (!on) return; if (b.video) setVideo((v) => v || b.video!); if (b.text) setText((x) => x || b.text!); }).catch(() => { /* older server: the fields stay as they are */ }); return () => { on = false; }; }, [team.id]);
@@ -40,6 +43,11 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
   const sendResults = async () => { setBusy(true); try { const n = await api.auditionSendResults(team.id); let msg = t("audition.resultsSent", { n });
     toast(msg); await load(); } finally { setBusy(false); } };
   const [publishing, setPublishing] = useState(false);
+  const [ask, setAsk] = useState<"open" | "cancel" | null>(null); const [err, setErr] = useState<string | null>(null);
+  const stage = stageOf(team);
+  const act = async (f: () => Promise<unknown>, done?: string) => { setBusy(true); setErr(null); try { await f(); setAsk(null); if (done) toast(done); await refreshMe(); await load(); } catch (e) { setErr(humanize((e as Error).message)); } finally { setBusy(false); } };
+  const sent = cands.filter((c) => !!c.results_sent_at); const nAcc = sent.filter((c) => c.status === "accepted").length; const nWait = sent.filter((c) => c.status === "selected").length;
+  const nPay = cands.filter((c) => c.status === "accepted" && !c.pay_requested_at).length;
   const upload = async (f: File | null) => { if (!f) return; setBusy(true); try { setVideo(await api.uploadAuditionVideo(team.id, f)); toast(t("audition.videoUploaded")); } finally { setBusy(false); } };
   const counts = (st: AuditionStatus) => cands.filter((c) => c.status === st).length;
   const pendingResults = cands.filter((c) => ["selected", "waitlist", "declined"].includes(c.status) && !c.results_sent_at).length;
@@ -49,7 +57,25 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
     <section className="screen" data-testid="audition-admin">
       <button className="linklike" onClick={onBack}>‹ {team.name}</button>
       <header className="topbar"><h1 className="display">{t("audition.title")}</h1></header>
-      <p className="muted small">{t("audition.adminIntro")}</p>
+      <AuditionSteps stage={stage} />
+      <div className="card stagecard" data-testid="audition-stage" data-stage={stage}>
+        <span className="eyebrow gold">{stage === "none" ? t("stage.noneEyebrow") : t("stage.stepOf", { n: ["signup", "review", "answers", "published"].indexOf(stage) + 1 })}{team.hidden ? " · " + t("stage.hiddenNote") : ""}</span>
+        <strong className="display">{t(`stage.title.${stage}`)}</strong>
+        <p className="small">{t(`stage.${isAdmin ? "admin" : "trainer"}.${stage}`, { n: cands.length, acc: nAcc, wait: nWait })}</p>
+        {isAdmin && stage === "none" && (ask !== "open" ? <button className="cta" data-testid="audition-open-signup" onClick={() => setAsk("open")}>{t("stage.openSignup")}</button>
+          : <div className="askbox"><p className="small">{t("stage.openAsk", { team: team.name })}</p><div className="row" style={{ gap: 8 }}><button className="cta small" disabled={busy} data-testid="audition-open-signup-yes" onClick={() => void act(() => api.updateTeam(team.id, { audition_open: true }), t("stage.opened"))}>{t("stage.openSignup")}</button><button className="ghost small" onClick={() => setAsk(null)}>{t("common.cancel")}</button></div></div>)}
+        {isAdmin && stage === "signup" && <button className="cta" disabled={busy} data-testid="audition-close-signup" onClick={() => void act(() => api.updateTeam(team.id, { audition_open: false }), t("stage.closed"))}>{t("stage.closeSignup")}</button>}
+        {isAdmin && (stage === "review" || ((stage === "signup" || stage === "answers") && pendingResults > 0)) && <button className={stage === "review" ? "cta" : "ghost"} disabled={busy || !pendingResults} data-testid="audition-send-results" onClick={() => void sendResults()}>{t("audition.sendResults", { n: pendingResults })}</button>}
+        {isAdmin && stage === "review" && <button className="ghost" disabled={busy} data-testid="audition-reopen-signup" onClick={() => void act(() => api.updateTeam(team.id, { audition_open: true }), t("stage.opened"))}>{t("stage.reopenSignup")}</button>}
+        {isAdmin && stage === "answers" && <button className="cta" disabled={busy} data-testid="audition-publish" onClick={() => setPublishing(true)}>{t("hidden.publish")}</button>}
+        {isAdmin && stage === "published" && nPay > 0 && <button className="cta" disabled={busy} data-testid="audition-request-pay" onClick={() => void act(async () => { const k = await api.auditionRequestPayment(team.id); toast(t("hidden.payRequested", { n: k })); })}>{t("hidden.payRequestBtn", { n: nPay })}</button>}
+        {isAdmin && stage === "published" && (!confirmRound ? <button className="ghost" data-testid="audition-new-round" onClick={() => setConfirmRound(true)}>{t("audition.newRoundBtn")}</button>
+          : <div className="askbox"><p className="small">{t("audition.newRoundSure", { n: cands.length })}</p><div className="row" style={{ gap: 8 }}><button className="ghost danger small" disabled={busy} data-testid="audition-new-round-yes" onClick={() => void act(async () => { await api.auditionNewRound(team.id); setVideo(""); setText(""); setEventId(""); setSentAt(null); setBriefOpen(true); setConfirmRound(false); }, t("audition.newRoundDone"))}>{t("audition.newRoundBtn")}</button><button className="ghost small" onClick={() => setConfirmRound(false)}>{t("common.cancel")}</button></div></div>)}
+        {isAdmin && (stage === "signup" || stage === "review") && (ask !== "cancel" ? <button className="linklike small" data-testid="audition-cancel-round" onClick={() => setAsk("cancel")}>{t("stage.cancelRound")}</button>
+          : <div className="askbox"><p className="small">{t("stage.cancelAsk", { n: cands.length })}</p><div className="row" style={{ gap: 8 }}><button className="ghost danger small" disabled={busy} data-testid="audition-cancel-round-yes" onClick={() => void act(() => api.auditionCancelRound(team.id), t("stage.cancelled"))}>{t("stage.cancelRound")}</button><button className="ghost small" onClick={() => setAsk(null)}>{t("common.cancel")}</button></div></div>)}
+        {!isAdmin && (stage === "review" || stage === "answers" || stage === "signup") && <p className="tiny muted" style={{ margin: 0 }} data-testid="audition-admin-sends">{t("stage.adminDoes")}</p>}
+        {err && <p className="tiny err">{err}</p>}
+      </div>
 
       <div className="sec"><div className="row between"><h2>{t("audition.brief")}</h2><button className="linklike small" onClick={() => setBriefOpen((o) => !o)}>{briefOpen ? t("common.close") : t("common.edit")}</button></div>
         {!briefOpen && <div className="card"><div className="small">{text ? text.slice(0, 160) + (text.length > 160 ? "…" : "") : <span className="muted">{t("audition.noBrief")}</span>}</div><div className="tiny" style={{ marginTop: 6 }}>{video ? "🎬 " + t("audition.videoSet") : t("audition.noVideo")}{ev ? ` · ${dateLabel(ev.starts_at)} ${hm(ev.starts_at)}` : ""}{sentAt ? ` · ${t("audition.sentAt", { when: dateLabel(sentAt) })}` : ""}</div></div>}
@@ -82,20 +108,6 @@ export function AuditionAdmin({ team, onBack, toast }: { team: Team; onBack: () 
             <span className={"chip small " + (c.status === "selected" || c.status === "accepted" ? "ok" : c.status === "declined" || c.status === "withdrawn" ? "" : c.status === "waitlist" ? "pend" : "warn")}>{t(`audition.status.${c.status}`)}</span></button>)}
           {!cands.length && <p className="muted">{t("audition.noCandidates")}</p>}
         </div>
-        {isAdmin && <button className="cta" style={{ marginTop: 10 }} disabled={busy || !pendingResults} data-testid="audition-send-results" onClick={() => void sendResults()}>{t("audition.sendResults", { n: pendingResults })}</button>}
-        {isAdmin && team.hidden && (() => { const cur = cands.filter((c) => !!c.results_sent_at); const acc = cur.filter((c) => c.status === "accepted").length; const wait = cur.filter((c) => c.status === "selected").length;
-          return <div className="card" style={{ marginTop: 12 }} data-testid="audition-publish-box"><strong>{t("hidden.publishStepTitle")}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t("hidden.publishStepBody")}</p>
-            {cur.length > 0 && <p className="small" style={{ margin: "0 0 8px" }} data-testid="audition-answers">{t("hidden.answersLine", { acc, wait })}</p>}
-            <button className="ghost" data-testid="audition-publish" onClick={() => setPublishing(true)}>{t("hidden.publish")}</button></div>; })()}
-        {isAdmin && !team.hidden && (() => { const n = cands.filter((c) => c.status === "accepted" && !c.pay_requested_at).length; return n ? <button className="ghost" style={{ marginTop: 10 }} disabled={busy} data-testid="audition-request-pay" onClick={async () => { setBusy(true); try { const k = await api.auditionRequestPayment(team.id); toast(t("hidden.payRequested", { n: k })); await load(); } finally { setBusy(false); } }}>{t("hidden.payRequestBtn", { n })}</button> : null; })()}
-        {!isAdmin && <p className="tiny" style={{ marginTop: 10 }} data-testid="audition-admin-sends">{t(team.hidden ? "hidden.adminSendsHidden" : "hidden.adminSends")}</p>}
-        {isAdmin && <p className="tiny muted">{t("audition.sendResultsHint")}</p>}
-      </div>
-
-      <div className="sec"><h2>{t("audition.newRound")}</h2>
-        <p className="tiny muted" style={{ marginTop: 0 }}>{t("audition.newRoundHint")}</p>
-        {!confirmRound ? <button className="ghost" data-testid="audition-new-round" onClick={() => setConfirmRound(true)}>{t("audition.newRoundBtn")}</button>
-          : <div className="card" style={{ borderColor: "#7a3b3b" }}><strong>{t("audition.newRoundSure", { n: cands.length })}</strong><div className="row" style={{ gap: 8, marginTop: 8 }}><button className="ghost danger small" data-testid="audition-new-round-yes" onClick={async () => { setBusy(true); try { await api.auditionNewRound(team.id); setVideo(""); setText(""); setEventId(""); setSentAt(null); setBriefOpen(true); setConfirmRound(false); toast(t("audition.newRoundDone")); await load(); } finally { setBusy(false); } }}>{t("audition.newRoundBtn")}</button><button className="ghost small" onClick={() => setConfirmRound(false)}>{t("common.cancel")}</button></div></div>}
       </div>
 
       {open && <CandidateSheet cand={open} onClose={() => setOpen(null)} onSaved={async () => { await load(); }} />}
@@ -240,6 +252,9 @@ export function AuditionCards() {
             {c.offer_status === "offered" && c.offer_sent_at && <div className="offerbox" data-testid="audition-offer-card"><strong>{t("audition.offerTitle", { team: c.offer_team_name })}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t("audition.offerBody", { team: c.offer_team_name })}</p>
               <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-offer-accept" onClick={() => setOfferFor(c)}>{t("audition.offerYes")}</button><button className="ghost small" onClick={() => void respondOffer(c, false)}>{t("audition.decline")}</button></div></div>}
             {c.offer_status === "accepted" && <div className="small ok">{t("audition.offerAccepted", { team: c.offer_team_name })}</div>}
+            {(() => { const tm = teams.find((x) => x.id === c.team_id); if (!tm || c.status === "declined" || c.status === "withdrawn") return null;
+              const st = c.pay_due || (c.status === "accepted" && !tm.hidden) ? "published" : c.results_sent_at ? "answers" : stageOf(tm) === "signup" ? "signup" : "review";
+              return <AuditionSteps stage={st} kind="dancer" />; })()}
             {c.status === "accepted" && hiddenTeam(c) && <p className="small ok" style={{ margin: 0 }} data-testid="audition-bound">{t("audition.boundLine")}</p>}
             {c.pay_due && <div className="offerbox" data-testid="audition-pay-card"><strong>{t("audition.payTitle", { team: c.team_name })}</strong><p className="small" style={{ margin: "4px 0 8px" }}>{t("audition.payBody")}</p><button className="cta small" data-testid="audition-pay" onClick={() => setPaying(c)}>{t("audition.payBtn")}</button></div>}
             {c.status === "selected" && <div className="row" style={{ gap: 8 }}><button className="cta small" data-testid="audition-accept" onClick={() => setAccepting(c)}>{t("audition.accept")}</button><button className="ghost small" onClick={() => void respond(c, false)}>{t("audition.decline")}</button></div>}

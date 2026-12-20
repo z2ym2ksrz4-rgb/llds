@@ -47,9 +47,12 @@ declare r text; begin perform set_config('request.jwt.claim.sub', uid, true); se
   begin execute q into r; exception when others then r := 'REFUSED (' || sqlerrm || ')'; end; reset role; return coalesce(r,'ok'); end $$;
 delete from notification;
 select 'admin opens audition: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$update team set audition_open = true where id='20000000-0000-0000-0000-000000000001' returning 'hidden='||hidden$q$);
+select 'stage after opening: ' || (select audition_stage||'/hidden='||hidden||'/open='||audition_open from team where id='20000000-0000-0000-0000-000000000001');
 select 'audition notifications: ' || count(*) || ' (kinds: ' || string_agg(distinct kind, ',') || ')' from notification where kind = 'audition';
 select 'member applies to own team: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000003', $q$select 'ok '||(apply_audition('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000003') is not null)$q$);
 select 'new dancer applies: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select 'ok '||(apply_audition('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000007') is not null)$q$);
+select 'admin closes sign-up: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$update team set audition_open=false where id='20000000-0000-0000-0000-000000000001' returning audition_stage$q$);
+select 'apply after closing: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select apply_audition('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000007')::text$q$);
 select 'trainer decides: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000002', $q$select audition_decide((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000007'),'selected',null,null)::text || audition_decide((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000003'),'declined',null,null)::text$q$);
 select 'trainer offers another team: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000002', $q$select audition_offer((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000003'),'20000000-0000-0000-0000-000000000003')::text$q$);
 select 'admin offers another team: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select 'ok'||audition_offer((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000003'),'20000000-0000-0000-0000-000000000003')::text$q$);
@@ -57,6 +60,8 @@ select 'offer before answers are sent: status=' || offer_status || ' sent=' || (
 select 'dancer sees unsent offer: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000003', $q$select coalesce(max(offer_team_name),'-')||' / '||coalesce(max(offer_status),'-') from audition_candidate_view$q$);
 select 'leavers before answers are sent: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select count(*)::text from audition_leavers('20000000-0000-0000-0000-000000000001')$q$);
 select 'admin sends answers: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select audition_send_results('20000000-0000-0000-0000-000000000001')::text$q$);
+select 'stage after answers: ' || (select audition_stage||'/hidden='||hidden||'/open='||audition_open from team where id='20000000-0000-0000-0000-000000000001');
+select 'cancel after answers: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select audition_cancel_round('20000000-0000-0000-0000-000000000001')::text$q$);
 select 'offer after answers: status=' || offer_status || ' sent=' || (offer_sent_at is not null) || ' offer-notifications=' || (select count(*) from notification where title like 'Du tilbydes%') from audition_candidate where person_id='10000000-0000-0000-0000-000000000003';
 select 'dancer sees offer in view: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000003', $q$select coalesce(max(offer_team_name),'-')||' / '||coalesce(max(offer_status),'-') from audition_candidate_view$q$);
 select 'leavers (admin): ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select string_agg(name, ', ' order by name) from audition_leavers('20000000-0000-0000-0000-000000000001')$q$);
@@ -68,6 +73,7 @@ select 'pay before publish: ' || pg_temp.as_user('00000000-0000-0000-0000-000000
 select 'trainer publishes: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000002', $q$select publish_team('20000000-0000-0000-0000-000000000001', array['10000000-0000-0000-0000-000000000003']::uuid[])::text$q$);
 select 'admin publishes, removes Dancer A only (+ tries to remove the trainer and the accepted): ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select publish_team('20000000-0000-0000-0000-000000000001', array['10000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000007']::uuid[])::text$q$);
 select 'AXIS after publish: hidden=' || hidden || ' members=' || (select string_agg(person_name(m.person_id)||':'||m.role, ', ' order by person_name(m.person_id)) from membership m where m.team_id = team.id) from team where name='AXIS';
+select 'stage after publish: ' || (select audition_stage||'/hidden='||hidden||'/open='||audition_open from team where id='20000000-0000-0000-0000-000000000001');
 select 'payment requests: ' || (select count(*) from notification where title like 'Betaling for%') || ' · dancer sees pay_due=' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select bool_or(pay_due)::text from audition_candidate_view where team_id='20000000-0000-0000-0000-000000000001'$q$);
 select 'dancer picks plan: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select (audition_pay((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000007' and team_id='20000000-0000-0000-0000-000000000001')) - 'id')::text$q$);
 select 'after paying choice: payments=' || (select count(*) from web_signup w where w.team_id='20000000-0000-0000-0000-000000000001') || ' · pay_due=' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select bool_or(pay_due)::text from audition_candidate_view where team_id='20000000-0000-0000-0000-000000000001'$q$);
@@ -75,4 +81,11 @@ select 'request again (nothing left): ' || pg_temp.as_user('00000000-0000-0000-0
 select 'dancer accepts offer: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000003', $q$select (audition_offer_respond((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000003'), true) ->> 'ok')$q$);
 select 'THIRD members: ' || coalesce(string_agg(person_name(m.person_id), ', '),'-') || ' · payment rows=' || (select count(*) from web_signup where team_id='20000000-0000-0000-0000-000000000003') from membership m where m.team_id='20000000-0000-0000-0000-000000000003';
 select 'accept twice: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000003', $q$select (audition_offer_respond((select id from audition_candidate where person_id='10000000-0000-0000-0000-000000000003'), true) ->> 'ok')$q$);
+-- 0090: cancel a round opened by mistake
+select 'second team opened: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$update team set admission='audition', audition_open=true where id='20000000-0000-0000-0000-000000000002' returning audition_stage||'/hidden='||hidden$q$);
+select 'someone signs up: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000007', $q$select 'ok '||(apply_audition('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000007') is not null)$q$);
+select 'trainer cancels: ' || pg_temp.as_user('00000000-0000-0000-0000-000000000002', $q$select audition_cancel_round('20000000-0000-0000-0000-000000000002')::text$q$);
+select 'notifications before cancel: ' || count(*) from notification;
+select 'admin cancels: removed=' || pg_temp.as_user('00000000-0000-0000-0000-000000000001', $q$select audition_cancel_round('20000000-0000-0000-0000-000000000002')::text$q$);
+select 'after cancel: ' || audition_stage||'/hidden='||hidden||'/open='||audition_open || ' · candidates=' || (select count(*) from audition_candidate where team_id='20000000-0000-0000-0000-000000000002') || ' · notifications=' || (select count(*) from notification) from team where id='20000000-0000-0000-0000-000000000002';
 rollback;

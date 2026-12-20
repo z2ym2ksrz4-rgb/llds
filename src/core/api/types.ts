@@ -86,6 +86,7 @@ export type Team = {
   price_full?: number | null; price_half?: number | null; price_signup?: number | null; price_note?: string | null; installments_allowed?: boolean;
   admission?: "open" | "tryout" | "audition";   // how dancers get on the team (badge on website + app)
   admission_note?: string | null;
+  audition_stage?: "none" | "signup" | "review" | "answers" | "published";   // one audition process in four steps, kept by the server (0090)
   hidden?: boolean;               // audition mode: only the team's trainers and administrators see inside the team (0086)
   audition_open?: boolean;       // admin has opened auditions for this team – until then nothing about audition is shown
   signup_open?: boolean;         // false = visible but cannot be joined (season break / team not opened yet)
@@ -510,6 +511,8 @@ export interface Api {
   auditionLeavers(teamId: string): Promise<{ person_id: string; name: string; reason: "not_selected" | "no_answer" }[]>;
   /** admin: publish a hidden team; the listed dancers (from auditionLeavers) leave it first. Returns how many left. */
   publishTeam(teamId: string, removeIds: string[], requestPay?: boolean): Promise<{ removed: number; pay_requests: number }>;
+  /** admin: cancel the round before any answer is sent – sign-ups of the round are removed, the team is visible again, nobody is told */
+  auditionCancelRound(teamId: string): Promise<number>;
   /** admin: send the payment request to the accepted dancers who have not got one (publishTeam does it by default) */
   auditionRequestPayment(teamId: string): Promise<number>;
   /** the dancer (or a parent) picks a plan for an accepted place once the team is published – same answer as auditionRespond */

@@ -96,6 +96,7 @@ export function supabaseApi(url: string, anonKey: string): Api {
     async auditionOfferRespond(id, accept, plan = "full") { const { data, error } = await sb.rpc("audition_offer_respond", { p_id: id, p_accept: accept, p_plan: plan }); fail(error); return data as { ok: boolean }; },
     async auditionLeavers(teamId) { const { data, error } = await sb.rpc("audition_leavers", { p_team: teamId }); fail(error); return (data ?? []) as { person_id: string; name: string; reason: "not_selected" | "no_answer" }[]; },
     async publishTeam(teamId, removeIds, requestPay = true) { const { data, error } = await sb.rpc("publish_team", { p_team: teamId, p_remove: removeIds, p_request_pay: requestPay }); fail(error); return (data ?? { removed: 0, pay_requests: 0 }) as { removed: number; pay_requests: number }; },
+    async auditionCancelRound(teamId) { const { data, error } = await sb.rpc("audition_cancel_round", { p_team: teamId }); fail(error); return (data as number) ?? 0; },
     async auditionRequestPayment(teamId) { const { data, error } = await sb.rpc("audition_request_payment", { p_team: teamId }); fail(error); return (data as number) ?? 0; },
     async auditionPay(id, plan = "full") { const { data, error } = await sb.rpc("audition_pay", { p_id: id, p_plan: plan }); fail(error); return data as { ok: boolean }; },
     async auditionRespond(id, accept, plan = "full") { const { data, error } = await sb.rpc("audition_respond", { p_id: id, p_accept: accept, p_plan: plan }); fail(error); return data as { ok: boolean }; },

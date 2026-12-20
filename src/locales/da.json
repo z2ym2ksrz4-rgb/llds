@@ -1602,7 +1602,7 @@
     "title": "Audition",
     "adminTitle": "Auditions",
     "adminSub": "Tilmeldte, krav-video, scoring og udtagelser",
-    "adminOverviewIntro": "Åbn for audition på et hold, når I er klar. Indtil da ser hverken dansere eller trænere noget om audition i appen.",
+    "adminOverviewIntro": "Hvert audition-hold følger fire trin: tilmelding, bedømmelse, svar og offentliggørelse. Tryk på et hold for at tage næste skridt.",
     "adminIntro": "Send krav og video til alle tilmeldte, scor dem i salen, og send udtagelserne – de udtagne accepterer og betaler i appen.",
     "brief": "Krav og video",
     "noBrief": "Ingen krav skrevet endnu.",
@@ -1627,7 +1627,7 @@
     "sortName": "Navn",
     "sortScore": "Score",
     "counts": "{{applied}} tilmeldt · {{selected}} udtaget · {{waitlist}} venteliste · {{declined}} ikke denne gang · {{accepted}} accepteret",
-    "noCandidates": "Ingen tilmeldte endnu. Danserne melder sig under + Tilmeld nyt hold.",
+    "noCandidates": "Ingen tilmeldte endnu. Danserne melder sig med knappen Tilmeld audition på forsiden.",
     "sendResults": "Send udtagelser ({{n}})",
     "sendResultsHint": "Danserne får personlig besked og accepterer pladsen (bindende, uden betaling). Derefter offentliggør du holdet.",
     "resultsSent": "Udtagelser sendt til {{n}}",
@@ -1683,9 +1683,9 @@
     "dateTba": "Dato og tid for audition meldes ud af træneren – du får besked.",
     "canCome": "{{name}} kan møde op til audition på dette tidspunkt",
     "newRound": "Ny audition-runde",
-    "newRoundHint": "Når sæsonens audition er afsluttet og pladserne fordelt: start en ny runde. Listen tømmes (de gamle svar gemmes som historik), krav/video/dato nulstilles, og danserne kan melde sig igen. De, der kom på holdet, er medlemmer og kan ikke melde sig til audition på deres eget hold.",
+    "newRoundHint": "Start en ny runde, når næste sæsons audition skal i gang.",
     "newRoundBtn": "Start ny runde",
-    "newRoundSure": "Start ny runde? {{n}} tilmeldte arkiveres, og kravene slettes.",
+    "newRoundSure": "Start ny runde? De {{n}} på listen fjernes fra listen (svarene gemmes som historik), krav/video/dato nulstilles, holdet skjules, og tilmeldingen åbner. Alle skal til audition igen – også dem, der er på holdet.",
     "newRoundDone": "Ny runde startet – klar til nye tilmeldinger",
     "staffTitle": "Audition – dine hold",
     "staffLine": "{{applied}} tilmeldt · {{invited}} har fået krav · {{selected}} udtaget",
@@ -2029,7 +2029,7 @@
     "lockedStill": "Du kan stadig tilmelde dig audition, hold og events og booke sal. Du får besked, når holdet åbner igen.",
     "calendar": "Kalender og sale",
     "events": "Events",
-    "barTitle": "Holdet er skjult",
+    "barTitle": "Holdet er skjult under audition",
     "barStaff": "Kun du, holdets øvrige trænere og administratoren kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video. Administratoren sender udtagelserne og offentliggør holdet.",
     "barAdmin": "Kun holdets trænere og administratorer kan se holdet. Dansere og forældre ser ingenting herfra – hverken dansere, træninger, beskeder, musik eller video – før du offentliggør det. Når du gør det, kommer de udtagne på holdet med det samme.",
     "publish": "Offentliggør holdet",
@@ -2062,6 +2062,77 @@
     "payRequestBtn": "Send betalingsanmodning ({{n}})",
     "payRequested": "Betalingsanmodning sendt til {{n}}",
     "publishedLeft": "{{n}} har forladt holdet",
-    "publishedPay": "betalingsanmodning sendt til {{n}}"
+    "publishedPay": "betalingsanmodning sendt til {{n}}",
+    "barBody": "Kun holdets trænere og administratorer kan se holdet. Dansere og forældre ser ingenting herfra, før holdet offentliggøres."
+  },
+  "stage": {
+    "staff": {
+      "signup": "Tilmelding",
+      "review": "Bedømmelse",
+      "answers": "Svar",
+      "published": "Offentliggjort"
+    },
+    "dancer": {
+      "signup": "Tilmelding",
+      "review": "Audition",
+      "answers": "Svar",
+      "published": "Betaling"
+    },
+    "chip": {
+      "none": "Ingen audition i gang",
+      "signup": "Tilmelding åben",
+      "review": "Bedømmelse",
+      "answers": "Venter på svar",
+      "published": "Offentliggjort"
+    },
+    "title": {
+      "none": "Ingen audition i gang",
+      "signup": "Tilmeldingen er åben",
+      "review": "Bedømmelse",
+      "answers": "Venter på dansernes svar",
+      "published": "Holdet er offentliggjort"
+    },
+    "admin": {
+      "none": "Holdet er synligt som normalt. Når du åbner tilmeldingen, skjules holdet for dansere, og alle får besked om, at der er audition.",
+      "signup": "{{n}} tilmeldt. Danserne melder sig fra forsiden. Luk tilmeldingen, når I er klar til audition.",
+      "review": "Tilmeldingen er lukket ({{n}} tilmeldt). Trænerne giver point, og du sætter hver danser til udtaget, venteliste eller ikke denne gang – tryk på en danser nedenfor. Send derefter udtagelserne.",
+      "answers": "{{acc}} har accepteret · {{wait}} mangler at svare. Offentliggør, når du har de svar, du vil vente på – så kommer de accepterede på holdet, og betalingen sendes ud.",
+      "published": "Alle kan se holdet igen, og de accepterede er på holdet. Start en ny runde, når næste sæsons audition skal i gang."
+    },
+    "trainer": {
+      "none": "Administratoren åbner tilmeldingen, når audition skal i gang. Du kan gøre krav og video klar nedenfor.",
+      "signup": "{{n}} tilmeldt indtil nu. Holdet er skjult for dansere, så du kan arbejde frit.",
+      "review": "Tilmeldingen er lukket ({{n}} tilmeldt). Giv point og anbefaling på hver danser nedenfor.",
+      "answers": "Udtagelserne er sendt: {{acc}} har accepteret · {{wait}} mangler at svare.",
+      "published": "Holdet er offentliggjort, og de accepterede er på holdet."
+    },
+    "line": {
+      "none": "Ingen audition i gang",
+      "signup": "{{n}} tilmeldt · tilmelding åben",
+      "review": "{{n}} tilmeldt · klar til bedømmelse",
+      "answers": "{{acc}} af {{picked}} har accepteret",
+      "published": "Offentliggjort · {{acc}} på holdet via audition"
+    },
+    "dancerLine": {
+      "signup": "Tilmeldingen er åben. Meld dig til audition her eller fra forsiden.",
+      "review": "Tilmeldingen er lukket. Danseskolen er ved at vurdere audition.",
+      "answers": "Udtagelserne er sendt ud. Se dit svar på forsiden.",
+      "published": ""
+    },
+    "noneEyebrow": "Audition",
+    "stepOf": "Trin {{n}} af 4",
+    "hiddenNote": "holdet er skjult for dansere",
+    "openSignup": "Åbn tilmelding",
+    "openAsk": "{{team}} bliver skjult for dansere og forældre, og alle brugere får besked om, at der er åbent for audition.",
+    "opened": "Tilmeldingen er åben",
+    "closeSignup": "Luk tilmelding",
+    "closed": "Tilmeldingen er lukket",
+    "reopenSignup": "Åbn tilmelding igen",
+    "cancelRound": "Annullér runden",
+    "cancelAsk": "Holdet bliver synligt igen som før, og {{n}} tilmeldinger slettes. Ingen får besked.",
+    "cancelled": "Runden er annulleret – holdet er synligt igen",
+    "adminDoes": "Administratoren åbner og lukker tilmelding, sender udtagelser og offentliggør holdet.",
+    "openProcess": "Åbn audition-forløbet",
+    "editorHint": "Tilmelding, udtagelser og offentliggørelse styres ét sted: Admin → Auditions."
   }
 }

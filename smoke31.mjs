@@ -20,9 +20,7 @@ out.beforeHero = await p.locator("[data-testid=team-hero]").count() === 1;
 const c0 = await calendar(); out.beforeNamed = c0.named > 0; out.beforeBusy = c0.busy === 0;
 
 // the administrator puts the team in audition mode (Admin → Hold → the team)
-await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); st.teams.find((x) => x.name === "The AXIS").hidden = true; (st.auditions ??= []).push({ id: "au-smoke", team_id: st.teams.find((x) => x.name === "The AXIS").id, person_id: "t-jonas", person_name: "Jonas Testperson", birth_year: 2005, status: "selected", scores: {}, note: null, applied_by: "t-jonas", decided_at: new Date().toISOString(), results_sent_at: new Date().toISOString(), responded_at: null, created_at: new Date().toISOString(), round: 1 }); const axis = st.teams.find((x) => x.name === "The AXIS"); const other = st.teams.find((x) => x.name === "Empire");
-  st.auditions.push({ id: "au-tilde", team_id: axis.id, person_id: "t-tilde", person_name: "Tilde Testperson", birth_year: 2011, status: "declined", scores: {}, note: null, applied_by: "t-tilde", decided_at: new Date().toISOString(), results_sent_at: new Date().toISOString(), responded_at: null, created_at: new Date().toISOString(), round: 1, offer_team_id: other.id, offer_team_name: other.name, offer_status: "offered", offer_sent_at: new Date().toISOString() });
-  localStorage.setItem("llds_mock", JSON.stringify(st)); });
+await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tm = st.teams.find((x) => x.name === "The AXIS"); tm.hidden = true; tm.audition_open = true; localStorage.setItem("llds_mock", JSON.stringify(st)); });
 
 // dancer on the hidden team: locked panel, nothing from inside, the room shows as taken
 await as("t-tilde"); await tab("/^hold$/i");
@@ -37,10 +35,19 @@ await p.click("[data-testid=audition-open-join]"); await p.waitForSelector("[dat
 const listed = await p.locator("[data-testid=join-team]").allInnerTexts();
 out.listOnlyAudition = listed.length > 0 && listed.every((x) => /audition/i.test(x)); out.listHasOwnTeam = listed.some((x) => x.includes(TEAM));
 await p.click("[data-testid=sheet-close]");
-out.offerShown = await p.locator("[data-testid=audition-offer-card]").count() === 1;
 // she can still sign up for the audition from the locked team page
 await tab("/^hold$/i"); await p.click("[data-testid=locked-join]"); await p.waitForTimeout(500);
 out.dancerCanJoin = await p.locator(".sheet").count() >= 1; await p.click("[data-testid=sheet-close]").catch(() => {});
+out.lockedSteps = await p.locator("[data-testid=team-locked] [data-testid=audition-steps]").getAttribute("data-stage") === "signup";
+
+// the answers are sent: sign-up is closed, the locked page says so, and the dancer who was not picked has an offer
+await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); st.teams.find((x) => x.name === "The AXIS").hidden = true; (st.auditions ??= []).push({ id: "au-smoke", team_id: st.teams.find((x) => x.name === "The AXIS").id, person_id: "t-jonas", person_name: "Jonas Testperson", birth_year: 2005, status: "selected", scores: {}, note: null, applied_by: "t-jonas", decided_at: new Date().toISOString(), results_sent_at: new Date().toISOString(), responded_at: null, created_at: new Date().toISOString(), round: 1 }); const axis = st.teams.find((x) => x.name === "The AXIS"); const other = st.teams.find((x) => x.name === "Empire");
+  st.auditions.push({ id: "au-tilde", team_id: axis.id, person_id: "t-tilde", person_name: "Tilde Testperson", birth_year: 2011, status: "declined", scores: {}, note: null, applied_by: "t-tilde", decided_at: new Date().toISOString(), results_sent_at: new Date().toISOString(), responded_at: null, created_at: new Date().toISOString(), round: 1, offer_team_id: other.id, offer_team_name: other.name, offer_status: "offered", offer_sent_at: new Date().toISOString() });
+  localStorage.setItem("llds_mock", JSON.stringify(st)); });
+
+await as("t-tilde"); await tab("/^hold$/i");
+out.lockedAnswers = await p.locator("[data-testid=team-locked] [data-testid=audition-steps]").getAttribute("data-stage") === "answers" && await p.locator("[data-testid=locked-join]").count() === 0;
+await tab("/^hjem$/i"); out.offerShown = await p.locator("[data-testid=audition-offer-card]").count() === 1;
 
 // a trainer of another team: same – only "taken"
 await as("t-rasmus"); const c2 = await calendar(); out.otherTrainerNoName = c2.named === 0; out.otherTrainerBusy = c2.busy >= 1;
@@ -58,7 +65,10 @@ if (!(await p.locator("h1.display").first().innerText()).includes(TEAM)) { await
 out.staffHero = await p.locator("[data-testid=team-hero]").count() === 1;
 out.staffBanner = await p.locator("[data-testid=team-hidden-banner]").count() === 1;
 const c3 = await calendar(); out.staffCalNamed = c3.named > 0; out.staffCalNoBusy = c3.busy === 0;
-await tab("/^hold$/i"); await p.click("[data-testid=team-publish]"); await p.waitForSelector("[data-testid=publish-leavers]");
+await tab("/^hold$/i"); out.bannerNoPublish = await p.locator("[data-testid=team-publish]").count() === 0;
+await p.click("[data-testid=banner-open-audition]"); await p.waitForSelector("[data-testid=audition-stage]");
+out.stageAnswers = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "answers" && await p.locator("[data-testid=audition-steps] li.now").count() === 1;
+await p.click("[data-testid=audition-publish]"); await p.waitForSelector("[data-testid=publish-leavers]");
 const leaversTxt = await p.locator("[data-testid=publish-leaver]").allInnerTexts();
 out.publishShowsAccepted = (await p.locator("[data-testid=publish-accepted]").innerText()).includes("Jonas") && await p.locator("[data-testid=publish-request-pay] input").isChecked();
 out.leaversListTilde = leaversTxt.some((x) => x.includes("Tilde")) && !leaversTxt.some((x) => x.includes("Jonas"));
@@ -67,6 +77,8 @@ out.tildeLeft = await p.evaluate(() => { const st = JSON.parse(localStorage.getI
 out.published = await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "The AXIS").hidden === false);
 // publishing puts the accepted dancer on the team and sends the payment request
 out.selectedJoined = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tid = st.teams.find((x) => x.name === "The AXIS").id; return st.memberships.some((m) => m.person_id === "t-jonas" && m.team_id === tid && m.role === "dancer"); });
+out.stagePublished = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "published";
+await p.click("section[data-testid=audition-admin] > button.linklike"); await p.waitForTimeout(500);
 out.bannerGone = await p.locator("[data-testid=team-hidden-banner]").count() === 0;
 
 // the accepted dancer now has the payment request on Home and picks a plan
@@ -86,9 +98,21 @@ out.afterHero = await p.locator("[data-testid=team-hero]").count() === 1 && awai
 await p.evaluate(() => { const st = JSON.parse(localStorage.getItem("llds_mock")); const tm = st.teams.find((x) => x.name === "Empire"); tm.admission = "audition"; tm.audition_open = true; tm.hidden = true; localStorage.setItem("llds_mock", JSON.stringify(st)); });
 await as("t-rasmus"); await tab("/^hold$/i");
 if (!(await p.locator("h1.display").first().innerText()).includes("Empire")) { await p.click("[data-testid=teampick] .teampick-head"); await p.click(".teamgroups >> text=Empire"); await p.waitForTimeout(600); }
-out.trainerBannerNoPublish = await p.locator("[data-testid=team-hidden-banner]").count() === 1 && await p.locator("[data-testid=team-publish]").count() === 0;
-await p.click(".tilechips >> text=/audition/i"); await p.waitForSelector("[data-testid=audition-admin]");
-out.trainerCannotSend = await p.locator("[data-testid=audition-send-results]").count() === 0 && await p.locator("[data-testid=audition-admin-sends]").count() === 1;
+out.trainerBanner = await p.locator("[data-testid=team-hidden-banner]").count() === 1;
+await p.click("[data-testid=banner-open-audition]"); await p.waitForSelector("[data-testid=audition-admin]");
+out.trainerCannotSend = await p.locator("[data-testid=audition-send-results], [data-testid=audition-close-signup], [data-testid=audition-publish], [data-testid=audition-cancel-round]").count() === 0 && await p.locator("[data-testid=audition-admin-sends]").count() === 1;
+// the administrator runs the steps in one place: Admin → Auditions. Close sign-up → review; cancel the round → the team is visible again
+await as("t-camilla"); await p.evaluate(() => sessionStorage.setItem("llds_open_audition", JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "Empire").id));
+await tab("/^admin$/i"); await p.click("text=/^Auditions/"); await p.waitForSelector("[data-testid=audition-stage]");
+out.adminSignup = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "signup";
+await p.click("[data-testid=audition-close-signup]"); await p.waitForTimeout(700);
+out.adminReview = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "review" && await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "Empire").hidden === true);
+await p.click("[data-testid=audition-cancel-round]"); await p.click("[data-testid=audition-cancel-round-yes]"); await p.waitForTimeout(700);
+out.adminCancelled = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "none" && await p.evaluate(() => { const tm = JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "Empire"); return tm.hidden === false && tm.audition_open === false; });
+await p.click("[data-testid=audition-open-signup]"); await p.click("[data-testid=audition-open-signup-yes]"); await p.waitForTimeout(700);
+out.adminReopened = await p.getAttribute("[data-testid=audition-stage]", "data-stage") === "signup" && await p.evaluate(() => JSON.parse(localStorage.getItem("llds_mock")).teams.find((x) => x.name === "Empire").hidden === true);
+await p.click("section[data-testid=audition-admin] > button.linklike"); await p.waitForSelector("[data-testid=auditions-overview]");
+out.overviewChips = await p.locator("[data-testid=audition-stage-chip]").count() >= 1 && await p.locator("[data-testid=audition-open-toggle]").count() === 0;
 out.noCodeText = !/\/\*|\*\//.test(await p.locator("body").innerText());
 
 await b.close();

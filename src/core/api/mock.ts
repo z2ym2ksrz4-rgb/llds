@@ -89,7 +89,12 @@ const buildMe = (person: Person): Me => {
   const memberships = S.memberships.filter((m) => ids.includes(m.person_id));
   return { person, children, memberships, teams: person.status === "approved" ? S.teams : [] };
 };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ignore */ } };
+/** team.audition_stage, as the server trigger keeps it (0090) */
+const restage = () => { for (const tm of S.teams ?? []) { if (tm.admission !== "audition") { tm.audition_stage = "none"; continue; }
+  const sent = (S.auditions ?? []).some((c) => c.team_id === tm.id && c.results_sent_at);
+  if (sent && tm.hidden) tm.audition_open = false;
+  tm.audition_stage = tm.hidden && sent ? "answers" : tm.audition_open ? "signup" : tm.hidden ? "review" : sent ? "published" : "none"; } };
+const save = () => { restage(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ignore */ } };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const meRow = () => S.persons.find((p) => p.email === S.email && p.user_id) ?? null;
@@ -139,7 +144,7 @@ export const mockApi: Api = {
   async signOut() { S.email = null; save(); emit(); },
   onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
 
-  async getMe(): Promise<Me | null> {
+  async getMe(): Promise<Me | null> { restage();
     if (!S.email) return null;
     const person = meRow();
     if (!person) return null;
@@ -224,6 +229,9 @@ export const mockApi: Api = {
     const go = new Set(leavers(teamId).map((l) => l.id).filter((pid) => removeIds.includes(pid))); const before = S.memberships.length;
     S.memberships = S.memberships.filter((m) => !(m.team_id === teamId && m.role === "dancer" && go.has(m.person_id))); const removed = before - S.memberships.length; tm.hidden = false; admit(teamId);
     const pay_requests = requestPay ? requestPayment(teamId) : 0; save(); emit(); return { removed, pay_requests }; },
+  async auditionCancelRound(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const tm = S.teams.find((x) => x.id === teamId); if (!tm) throw new Error("team not found");
+    if ((S.auditions ?? []).some((c) => c.team_id === teamId && c.results_sent_at)) throw new Error("answers already sent");
+    const before = (S.auditions ?? []).length; S.auditions = (S.auditions ?? []).filter((c) => c.team_id !== teamId); tm.audition_open = false; tm.hidden = false; save(); emit(); return before - S.auditions.length; },
   async auditionRequestPayment(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const n = requestPayment(teamId); save(); emit(); return n; },
   async auditionPay(aid, plan = "full") { const c = (S.auditions ?? []).find((x) => x.id === aid)!; const tm = S.teams.find((x) => x.id === c.team_id)!; if (c.status !== "accepted") throw new Error("not accepted"); if (tm.hidden) throw new Error("not published yet");
     (c as { pay_chosen?: boolean }).pay_chosen = true; save(); emit(); const r = await (this as Api).appSignupTeam(c.team_id, c.person_id, plan).catch(() => null); return r ? { ok: true, ...r } : { ok: true, already: true }; },
@@ -277,7 +285,7 @@ export const mockApi: Api = {
       ...p, children: S.persons.filter((c) => S.guardians.some((g) => g.parent_id === p.id && g.child_id === c.id)),
     }));
   },
-  async listTeams() { return S.teams; },
+  async listTeams() { restage(); return S.teams; },
   async approve(personId, memberships: { team_id: string; role: Role }[], isAdmin = false) {
     const p = S.persons.find((x) => x.id === personId); if (!p) return;
     p.status = "approved"; p.is_admin = isAdmin;

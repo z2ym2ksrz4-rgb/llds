@@ -1602,7 +1602,7 @@
     "title": "Audition",
     "adminTitle": "Auditions",
     "adminSub": "Applicants, requirements video, scoring and selections",
-    "adminOverviewIntro": "Open auditions for a team when you are ready. Until then neither dancers nor trainers see anything about audition in the app.",
+    "adminOverviewIntro": "Each audition team follows four steps: sign-up, review, answers and publishing. Tap a team to take the next step.",
     "adminIntro": "Send requirements and video to everyone who applied, score them in the hall, and send the selections – the selected accept and pay in the app.",
     "brief": "Requirements and video",
     "noBrief": "No requirements written yet.",
@@ -1627,7 +1627,7 @@
     "sortName": "Name",
     "sortScore": "Score",
     "counts": "{{applied}} applied · {{selected}} selected · {{waitlist}} waitlist · {{declined}} not this time · {{accepted}} accepted",
-    "noCandidates": "No applicants yet. Dancers apply under + Sign up for a team.",
+    "noCandidates": "Nobody has signed up yet. Dancers sign up with the Sign up for audition button on Home.",
     "sendResults": "Send selections ({{n}})",
     "sendResultsHint": "The dancers get a personal message and accept the place (binding, no payment). Then you publish the team.",
     "resultsSent": "Selections sent to {{n}}",
@@ -1683,9 +1683,9 @@
     "dateTba": "Date and time for the audition are announced by the trainer – you will be notified.",
     "canCome": "{{name}} can attend the audition at this time",
     "newRound": "New audition round",
-    "newRoundHint": "When this season's audition is done and the spots are given: start a new round. The list is cleared (old answers are kept as history), requirements/video/date are reset, and dancers can apply again. Those who made the team are members and cannot apply to their own team.",
+    "newRoundHint": "Start a new round when next season's audition begins.",
     "newRoundBtn": "Start new round",
-    "newRoundSure": "Start a new round? {{n}} applicants are archived and the requirements cleared.",
+    "newRoundSure": "Start a new round? The {{n}} on the list are removed from it (answers are kept as history), requirements/video/date are reset, the team is hidden and sign-up opens. Everybody auditions again – also those on the team.",
     "newRoundDone": "New round started – ready for new applications",
     "staffTitle": "Audition – your teams",
     "staffLine": "{{applied}} applied · {{invited}} briefed · {{selected}} selected",
@@ -2029,7 +2029,7 @@
     "lockedStill": "You can still sign up for auditions, teams and events and book a room. You will be told when the team opens again.",
     "calendar": "Calendar and rooms",
     "events": "Events",
-    "barTitle": "This team is hidden",
+    "barTitle": "The team is hidden during the audition",
     "barStaff": "Only you, the team's other trainers and the administrator can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video. The administrator sends the answers and publishes the team.",
     "barAdmin": "Only the team's trainers and administrators can see this team. Dancers and parents see nothing from here – no dancers, trainings, messages, music or video – until you publish it. When you do, the selected dancers join the team at once.",
     "publish": "Publish the team",
@@ -2062,6 +2062,77 @@
     "payRequestBtn": "Send payment request ({{n}})",
     "payRequested": "Payment request sent to {{n}}",
     "publishedLeft": "{{n}} left the team",
-    "publishedPay": "payment request sent to {{n}}"
+    "publishedPay": "payment request sent to {{n}}",
+    "barBody": "Only the team's trainers and administrators can see the team. Dancers and parents see nothing from here until the team is published."
+  },
+  "stage": {
+    "staff": {
+      "signup": "Sign-up",
+      "review": "Review",
+      "answers": "Answers",
+      "published": "Published"
+    },
+    "dancer": {
+      "signup": "Sign-up",
+      "review": "Audition",
+      "answers": "Answer",
+      "published": "Payment"
+    },
+    "chip": {
+      "none": "No audition running",
+      "signup": "Sign-up open",
+      "review": "Review",
+      "answers": "Waiting for answers",
+      "published": "Published"
+    },
+    "title": {
+      "none": "No audition running",
+      "signup": "Sign-up is open",
+      "review": "Review",
+      "answers": "Waiting for the dancers' answers",
+      "published": "The team is published"
+    },
+    "admin": {
+      "none": "The team is visible as usual. When you open the sign-up, the team is hidden from dancers and everybody is told that auditions are open.",
+      "signup": "{{n}} signed up. Dancers sign up from Home. Close the sign-up when you are ready for the audition.",
+      "review": "Sign-up is closed ({{n}} signed up). The trainers score, and you set each dancer to selected, waiting list or not this time – tap a dancer below. Then send the answers.",
+      "answers": "{{acc}} accepted · {{wait}} not answered yet. Publish when you have the answers you want to wait for – the accepted dancers join the team and the payment request is sent.",
+      "published": "Everybody can see the team again and the accepted dancers are on it. Start a new round when next season's audition begins."
+    },
+    "trainer": {
+      "none": "The administrator opens the sign-up when the audition begins. You can prepare requirements and video below.",
+      "signup": "{{n}} signed up so far. The team is hidden from dancers, so you can work freely.",
+      "review": "Sign-up is closed ({{n}} signed up). Score and recommend each dancer below.",
+      "answers": "The answers are sent: {{acc}} accepted · {{wait}} not answered yet.",
+      "published": "The team is published and the accepted dancers are on it."
+    },
+    "line": {
+      "none": "No audition running",
+      "signup": "{{n}} signed up · sign-up open",
+      "review": "{{n}} signed up · ready for review",
+      "answers": "{{acc}} of {{picked}} accepted",
+      "published": "Published · {{acc}} on the team via audition"
+    },
+    "dancerLine": {
+      "signup": "Sign-up is open. Sign up for the audition here or from Home.",
+      "review": "Sign-up is closed. The school is reviewing the audition.",
+      "answers": "The answers are out. See yours on Home.",
+      "published": ""
+    },
+    "noneEyebrow": "Audition",
+    "stepOf": "Step {{n}} of 4",
+    "hiddenNote": "the team is hidden from dancers",
+    "openSignup": "Open sign-up",
+    "openAsk": "{{team}} is hidden from dancers and parents, and every user is told that auditions are open.",
+    "opened": "Sign-up is open",
+    "closeSignup": "Close sign-up",
+    "closed": "Sign-up is closed",
+    "reopenSignup": "Open sign-up again",
+    "cancelRound": "Cancel the round",
+    "cancelAsk": "The team becomes visible again as before and {{n}} sign-ups are removed. Nobody is notified.",
+    "cancelled": "The round is cancelled – the team is visible again",
+    "adminDoes": "The administrator opens and closes the sign-up, sends the answers and publishes the team.",
+    "openProcess": "Open the audition process",
+    "editorHint": "Sign-up, answers and publishing are handled in one place: Admin → Auditions."
   }
 }

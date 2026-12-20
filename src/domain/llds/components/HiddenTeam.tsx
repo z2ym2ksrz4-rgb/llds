@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type AuditionCandidate, type Team } from "@/core/api";
-import { useAuth } from "@/core/auth";
 import { useNav } from "@/core/nav";
 import { humanize } from "@/core/errors";
 import { Sheet } from "./Sheet";
+import { AuditionSteps } from "./AuditionSteps";
+import { stageOf } from "../lib/audition";
 
 export const LockIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -22,6 +23,8 @@ export function LockedTeam({ team, onJoin }: { team: Team; onJoin: () => void })
       <span className="eyebrow gold">{t("hidden.eyebrow")}</span>
       <h2 className="display">{t("hidden.lockedTitle")}</h2>
       <p>{t("hidden.lockedBody", { team: team.name })}</p>
+      {stageOf(team) !== "none" && <AuditionSteps stage={stageOf(team)} kind="dancer" />}
+      {stageOf(team) !== "none" && <p className="small" data-testid="locked-stage">{t(`stage.dancerLine.${stageOf(team)}`)}</p>}
       <p className="tiny muted">{t(team.admission === "audition" && team.audition_open ? "hidden.lockedStillAudition" : "hidden.lockedStill")}</p>
       <div className="lockacts">
         {team.admission === "audition" && team.audition_open && <button type="button" className="cta" data-testid="locked-join" onClick={onJoin}>{t("audition.joinTitle")}</button>}
@@ -33,19 +36,16 @@ export function LockedTeam({ team, onJoin }: { team: Team; onJoin: () => void })
 }
 
 /** Shown to the few who can see inside a hidden team – the team's trainers and administrators – so they know they work unseen. */
-export function HiddenBanner({ team, toast, compact = false, onChanged }: { team: Team; toast?: (m: string) => void; compact?: boolean; onChanged?: () => void }) {
+export function HiddenBanner({ team, compact = false }: { team: Team; toast?: (m: string) => void; compact?: boolean }) {
   const { t } = useTranslation();
-  const isAdmin = useAuth((s) => !!s.me?.person.is_admin);
-  const refresh = useAuth((s) => s.refresh);
-  const [ask, setAsk] = useState(false);
+  const st = stageOf(team);
   return (
     <div className={"hiddenbar" + (compact ? " compact" : "")} data-testid="team-hidden-banner" role="status">
       <span className="lockmark small"><LockIcon /></span>
       <div className="grow">
-        <b>{t("hidden.barTitle")}</b>
-        <p className="tiny">{t(isAdmin ? "hidden.barAdmin" : "hidden.barStaff")}</p>
-        {isAdmin && <button type="button" className="ghost small" data-testid="team-publish" onClick={() => setAsk(true)}>{t("hidden.publish")}</button>}
-        {ask && <PublishSheet team={team} onClose={() => setAsk(false)} onDone={async (r) => { setAsk(false); await refresh(); onChanged?.(); toast?.(publishMsg(t, team.name, r)); }} />}
+        <b>{t("hidden.barTitle")}{st !== "none" ? " · " + t(`stage.chip.${st}`) : ""}</b>
+        <p className="tiny">{t("hidden.barBody")}</p>
+        <button type="button" className="ghost small" data-testid="banner-open-audition" onClick={() => dispatchEvent(new CustomEvent("llds:open-audition", { detail: team.id }))}>{t("stage.openProcess")}</button>
       </div>
     </div>
   );

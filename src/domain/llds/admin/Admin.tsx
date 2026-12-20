@@ -17,8 +17,7 @@ import { MemberSheet } from "./MemberSheet";
 import { Sheet, Toast } from "../components/Sheet";
 import { useNav } from "@/core/nav";
 import { useAuth } from "@/core/auth";
-import { humanize } from "@/core/errors";
-import { HiddenBanner } from "../components/HiddenTeam";
+import { stageOf } from "../lib/audition";
 import { useBadges } from "@/core/badges";
 import { SessionEditor } from "../components/SessionSheet";
 import { ImagePicker } from "../components/ImagePicker";
@@ -164,7 +163,6 @@ function TeamEditor({ team, onClose, onSaved }: { team: Team | null; onClose: ()
   const toRef = (v: string | null | undefined) => v?.startsWith("art/catalog/") ? v.replace("art/catalog/", "").replace(/\.\w+$/, "") : v?.startsWith("http") ? v : null;
   const fromRef = (k: string | null) => !k ? null : k.startsWith("http") ? k : `art/catalog/${CATALOG.find((c) => c.key === k)?.file}`;
   const ownPhotos = [...new Set([team?.cover_url, team?.alt_url, ...(team?.photos ?? [])].filter((u): u is string => !!u && u.startsWith("http") && !/supabase|token=/.test(u)))];
-  const [hid, setHid] = useState(!!team?.hidden); const [hidErr, setHidErr] = useState<string | null>(null);   // audition mode is switched straight away, not with Gem
   const Toggle = ({ k, label, hint }: { k: "closed" | "parents_see_video" | "punch_card_open" | "signup_open" | "audition_open"; label: string; hint: string }) => <label className="toggle"><span>{label}<div className="tiny">{hint}</div></span><input type="checkbox" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /></label>;
   return (
     <Sheet onClose={onClose} eyebrow={team ? t("common.edit") : t("admin.newTeam")} title={f.name || t("admin.team")}>
@@ -198,10 +196,8 @@ function TeamEditor({ team, onClose, onSaved }: { team: Team | null; onClose: ()
       </div>
       <Toggle k="parents_see_video" label={t("admin.parentsSeeVideo")} hint={t("admin.parentsSeeVideoHint")} />
       <Toggle k="punch_card_open" label={t("team.punchOpen")} hint={t("admin.punchHint")} />
-      <Toggle k="signup_open" label={t("admin.signupOpenTeam")} hint={t("admin.signupOpenTeamHint")} />
-      {f.admission === "audition" && <Toggle k="audition_open" label={t("admin.auditionOpen")} hint={t("admin.auditionOpenHint")} />}
-      {team && !hid && <label className="toggle" data-testid="team-hidden-toggle"><span>{t("hidden.toggle")}<div className="tiny">{t("hidden.toggleHint")}</div>{hidErr && <div className="tiny err">{hidErr}</div>}</span><input type="checkbox" checked={false} onChange={async () => { setHid(true); setHidErr(null); try { await api.setTeamHidden(team.id, true); void useAuth.getState().refresh(); } catch (er) { setHid(false); setHidErr(humanize((er as Error).message)); } }} /></label>}
-      {team && hid && <HiddenBanner team={{ ...team, hidden: true }} compact onChanged={() => setHid(false)} />}
+      {f.admission !== "audition" && <Toggle k="signup_open" label={t("admin.signupOpenTeam")} hint={t("admin.signupOpenTeamHint")} />}
+      {f.admission === "audition" && <div className="toggle" data-testid="team-audition-line"><span>{t("audition.title")}: {t(`stage.chip.${team ? stageOf(team) : "none"}`)}<div className="tiny">{t("stage.editorHint")}</div></span>{team && <button type="button" className="ghost small" data-testid="team-audition-open" onClick={() => { sessionStorage.setItem("llds_open_audition", team.id); useNav.getState().openAdmin("auditions"); }}>{t("stage.openProcess")}</button>}</div>}
       <label className="toggle"><span>{t("admin.teamPublic")}<div className="tiny">{t("admin.teamPublicHint")}</div></span><input type="checkbox" checked={f.visibility === "public"} onChange={(e) => setF({ ...f, visibility: e.target.checked ? "public" : "private" })} /></label>
       <ImagePicker tag="team" label={t("admin.teamHeroImage")} own={ownPhotos} value={toRef(f.cover_url)} onChange={(k) => setF({ ...f, cover_url: fromRef(k), focus: null })} focus={f.focus ?? null} onFocus={(fc) => setF({ ...f, focus: fc })} />
       <ImagePicker tag="team" label={t("admin.teamAboutImage")} own={ownPhotos} value={toRef(f.about_url)} onChange={(k) => setF({ ...f, about_url: fromRef(k) })} />
@@ -416,14 +412,15 @@ function AuditionsOverview() {
   const [toast, setToast] = useState<string | null>(null); const say = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const load = useCallback(async () => { const [ts, cs] = await Promise.all([api.listTeams(), api.listAuditionCandidates().catch(() => [] as AuditionCandidate[])]); setTeams(ts.filter((x) => x.admission === "audition")); setCands(cs); }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const id = sessionStorage.getItem("llds_open_audition"); if (id && teams.length) { sessionStorage.removeItem("llds_open_audition"); const x = teams.find((y) => y.id === id); if (x) setOpen(x); } }, [teams]);
   if (open) return <><AuditionAdmin team={open} onBack={() => { setOpen(null); void load(); }} toast={say} /><Toast msg={toast} /></>;
-  const n = (tid: string, st?: string[]) => cands.filter((c) => c.team_id === tid && (!st || st.includes(c.status))).length;
   return (
     <section className="screen" data-testid="auditions-overview">
       <header className="topbar"><h1 className="display">{t("audition.adminTitle")}</h1></header>
       <p className="muted small">{t("audition.adminOverviewIntro")}</p>
       <div className="card list">
-        {teams.map((x) => <button key={x.id} className="item" onClick={() => setOpen(x)} data-testid="audition-team"><span className="grow">{x.name}<div className="tiny">{t("audition.counts", { applied: n(x.id, ["applied", "invited"]), selected: n(x.id, ["selected"]), waitlist: n(x.id, ["waitlist"]), declined: n(x.id, ["declined"]), accepted: n(x.id, ["accepted"]) })}{x.audition_open && !x.audition_sent_at ? " · " + t("audition.noBriefShort") : ""}</div></span><span className={"chip small" + (x.audition_open ? " ok" : "")} role="switch" aria-checked={!!x.audition_open} data-testid="audition-open-toggle" onClick={async (e) => { e.stopPropagation(); await api.updateTeam(x.id, { audition_open: !x.audition_open }); void load(); }}>{x.audition_open ? t("audition.open") : t("audition.closed")}</span><span className="gold">›</span></button>)}
+        {teams.map((x) => { const st = stageOf(x); const cs = cands.filter((c) => c.team_id === x.id && c.status !== "withdrawn"); const sent = cs.filter((c) => !!c.results_sent_at); const acc = sent.filter((c) => c.status === "accepted").length; const picked = sent.filter((c) => c.status === "accepted" || c.status === "selected").length;
+          return <button key={x.id} className="item" onClick={() => setOpen(x)} data-testid="audition-team" data-stage={st}><span className="grow">{x.name}<div className="tiny">{t(`stage.line.${st}`, { n: cs.length, acc, picked })}</div></span><span className={"chip small" + (st === "none" ? "" : st === "published" ? " ok" : " pend")} data-testid="audition-stage-chip">{t(`stage.chip.${st}`)}</span><span className="gold">›</span></button>; })}
         {!teams.length && <p className="muted">{t("audition.noTeams")}</p>}
       </div>
       <Toast msg={toast} />
