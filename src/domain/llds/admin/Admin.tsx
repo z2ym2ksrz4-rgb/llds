@@ -18,6 +18,7 @@ import { Sheet, Toast } from "../components/Sheet";
 import { useNav } from "@/core/nav";
 import { useAuth } from "@/core/auth";
 import { humanize } from "@/core/errors";
+import { HiddenBanner } from "../components/HiddenTeam";
 import { useBadges } from "@/core/badges";
 import { SessionEditor } from "../components/SessionSheet";
 import { ImagePicker } from "../components/ImagePicker";
@@ -199,7 +200,8 @@ function TeamEditor({ team, onClose, onSaved }: { team: Team | null; onClose: ()
       <Toggle k="punch_card_open" label={t("team.punchOpen")} hint={t("admin.punchHint")} />
       <Toggle k="signup_open" label={t("admin.signupOpenTeam")} hint={t("admin.signupOpenTeamHint")} />
       {f.admission === "audition" && <Toggle k="audition_open" label={t("admin.auditionOpen")} hint={t("admin.auditionOpenHint")} />}
-      {team && <label className="toggle" data-testid="team-hidden-toggle"><span>{t("hidden.toggle")}<div className="tiny">{t("hidden.toggleHint")}</div>{hidErr && <div className="tiny err">{hidErr}</div>}</span><input type="checkbox" checked={hid} onChange={async (e) => { const v = e.target.checked; setHid(v); setHidErr(null); try { await api.setTeamHidden(team.id, v); void useAuth.getState().refresh(); } catch (er) { setHid(!v); setHidErr(humanize((er as Error).message)); } }} /></label>}
+      {team && !hid && <label className="toggle" data-testid="team-hidden-toggle"><span>{t("hidden.toggle")}<div className="tiny">{t("hidden.toggleHint")}</div>{hidErr && <div className="tiny err">{hidErr}</div>}</span><input type="checkbox" checked={false} onChange={async () => { setHid(true); setHidErr(null); try { await api.setTeamHidden(team.id, true); void useAuth.getState().refresh(); } catch (er) { setHid(false); setHidErr(humanize((er as Error).message)); } }} /></label>}
+      {team && hid && <HiddenBanner team={{ ...team, hidden: true }} compact onChanged={() => setHid(false)} />}
       <label className="toggle"><span>{t("admin.teamPublic")}<div className="tiny">{t("admin.teamPublicHint")}</div></span><input type="checkbox" checked={f.visibility === "public"} onChange={(e) => setF({ ...f, visibility: e.target.checked ? "public" : "private" })} /></label>
       <ImagePicker tag="team" label={t("admin.teamHeroImage")} own={ownPhotos} value={toRef(f.cover_url)} onChange={(k) => setF({ ...f, cover_url: fromRef(k), focus: null })} focus={f.focus ?? null} onFocus={(fc) => setF({ ...f, focus: fc })} />
       <ImagePicker tag="team" label={t("admin.teamAboutImage")} own={ownPhotos} value={toRef(f.about_url)} onChange={(k) => setF({ ...f, about_url: fromRef(k) })} />

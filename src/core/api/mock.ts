@@ -102,9 +102,26 @@ const shop = shopOps(ctx);
 const { punchFor: _pf, ...shopApi } = shop; void _pf;
 const sched = scheduleOps(ctx);
 
+/** current dancers not picked in this round – only once answers have been sent (as audition_leavers on the server) */
+function leavers(teamId: string): { id: string; reason: "not_selected" | "no_answer" }[] {
+  const cs = (S.auditions ?? []).filter((c) => c.team_id === teamId); if (!cs.some((c) => c.results_sent_at)) return [];
+  const st = (pid: string) => cs.find((c) => c.person_id === pid)?.status;
+  return S.memberships.filter((m) => m.team_id === teamId && m.role === "dancer" && st(m.person_id) !== "accepted").map((m) => ({ id: m.person_id, reason: st(m.person_id) === "selected" ? "no_answer" as const : "not_selected" as const }));
+}
+/** the payment request to every accepted dancer who has not got one (as audition_request_payment on the server) */
+function requestPayment(teamId: string): number {
+  const tm = S.teams.find((x) => x.id === teamId)!; let n = 0;
+  for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && c.status === "accepted" && !c.pay_requested_at && !(c as { pay_chosen?: boolean }).pay_chosen)) { c.pay_requested_at = now(); n++;
+    for (const pid of [c.person_id, ...S.guardians.filter((g) => g.child_id === c.person_id).map((g) => g.parent_id)]) notify(pid, "message", `Betaling for ${tm.name}`, "Holdet er offentliggjort. Vælg betaling på forsiden i appen.", { audition_team: teamId }); }
+  return n;
+}
+function sendOffer(c: AuditionCandidate) {
+  if (!c.offer_team_id || c.offer_sent_at) return; c.offer_sent_at = now(); c.offer_status = "offered";
+  for (const pid of [c.person_id, ...S.guardians.filter((g) => g.child_id === c.person_id).map((g) => g.parent_id)]) notify(pid, "message", `Du tilbydes plads på ${c.offer_team_name}`, "Svar på din forside.", { audition_team: c.team_id });
+}
 function admit(teamId: string) {
   const tm = S.teams.find((x) => x.id === teamId); if (!tm || tm.hidden) return;
-  for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && (c.status === "selected" || c.status === "accepted") && c.results_sent_at))
+  for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && c.status === "accepted"))
     if (!S.memberships.some((m) => m.person_id === c.person_id && m.team_id === teamId && m.role === "dancer")) S.memberships.push({ person_id: c.person_id, team_id: teamId, role: "dancer" });
 }
 export const mockApi: Api = {
@@ -156,7 +173,7 @@ export const mockApi: Api = {
     { const tm = S.teams.find((x) => x.id === teamId); if (S.signupsOpen === false || tm?.signup_open === false) throw new Error("signups closed"); if (tm?.admission === "audition" && !(S.auditions ?? []).some((c) => c.team_id === teamId && c.person_id === personId && c.status === "accepted")) throw new Error("audition required"); }
     const me = meRow()!; const team = S.teams.find((t) => t.id === teamId)!; const p = S.persons.find((x) => x.id === personId)!;
     /* a dancer selected at an audition is put on the team when it is published – accepting and paying come afterwards (as audition_respond on the server) */
-    const viaAudition = (S.auditions ?? []).some((c) => c.team_id === teamId && c.person_id === personId && c.status === "accepted");
+    const viaAudition = (S.auditions ?? []).some((c) => c.person_id === personId && ((c.team_id === teamId && c.status === "accepted") || (c.offer_team_id === teamId && c.offer_status === "accepted")));
     if (!viaAudition && S.memberships.some((m) => m.person_id === personId && m.team_id === teamId)) throw new Error("already member");
     const n = plan === "rates2" ? 2 : plan === "rates4" ? 4 : plan === "rates10" ? 10 : 1;
     const before = plan === "half" && team.price_half ? team.price_half : team.price_signup ?? team.price_full ?? null;
@@ -193,16 +210,31 @@ export const mockApi: Api = {
   async listAuditionCandidates(teamId) {
     const me = meRow()!; const mine = new Set([me.id, ...S.guardians.filter((g) => g.parent_id === me.id).map((g) => g.child_id)]);
     const staffOf = (tid: string) => me.is_admin || S.memberships.some((m) => m.person_id === me.id && m.team_id === tid && m.role !== "dancer");
-    return (S.auditions ?? []).filter((c) => (!teamId || c.team_id === teamId) && (staffOf(c.team_id) || mine.has(c.person_id))).map((c) => { const tm = S.teams.find((x) => x.id === c.team_id)!; const ev = S.Y.events?.find((e) => e.id === tm.audition_event_id); return { ...c, audition_video_url: tm.audition_video_url ?? null, audition_text: tm.audition_text ?? null, audition_event_id: tm.audition_event_id ?? null, audition_sent_at: tm.audition_sent_at ?? null, audition_at: ev?.starts_at ?? null, audition_place: ev?.place ?? null }; });
+    return (S.auditions ?? []).filter((c) => (!teamId || c.team_id === teamId) && (staffOf(c.team_id) || mine.has(c.person_id))).map((c) => { const tm = S.teams.find((x) => x.id === c.team_id)!; const ev = S.Y.events?.find((e) => e.id === tm.audition_event_id); const seeOffer = !!c.offer_sent_at || me.is_admin; return { ...c, pay_due: c.status === "accepted" && !!c.pay_requested_at && !tm.hidden && !(c as { pay_chosen?: boolean }).pay_chosen, offer_team_id: seeOffer ? c.offer_team_id ?? null : null, offer_team_name: seeOffer ? c.offer_team_name ?? null : null, offer_status: seeOffer ? c.offer_status ?? null : null, audition_video_url: tm.audition_video_url ?? null, audition_text: tm.audition_text ?? null, audition_event_id: tm.audition_event_id ?? null, audition_sent_at: tm.audition_sent_at ?? null, audition_at: ev?.starts_at ?? null, audition_place: ev?.place ?? null }; });
   },
+  async auditionOffer(aid, teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const c = (S.auditions ?? []).find((x) => x.id === aid); if (!c) return;
+    c.offer_team_id = teamId; c.offer_team_name = teamId ? S.teams.find((x) => x.id === teamId)?.name ?? null : null; c.offer_status = teamId ? "offered" : null; c.offer_sent_at = null;
+    if (teamId && c.results_sent_at && c.status !== "selected" && c.status !== "accepted") sendOffer(c); save(); emit(); },
+  async auditionOfferRespond(aid, accept, plan = "full") { const c = (S.auditions ?? []).find((x) => x.id === aid)!; if (!c.offer_team_id || !c.offer_sent_at || c.offer_status !== "offered") throw new Error("no offer");
+    if (!accept) { c.offer_status = "declined"; save(); emit(); return { ok: true }; }
+    c.offer_status = "accepted"; if (!S.memberships.some((m) => m.person_id === c.person_id && m.team_id === c.offer_team_id && m.role === "dancer")) S.memberships.push({ person_id: c.person_id, team_id: c.offer_team_id, role: "dancer" });
+    save(); emit(); const r = await (this as Api).appSignupTeam(c.offer_team_id, c.person_id, plan).catch(() => null); return r ? { ok: true, ...r } : { ok: true, already: true }; },
+  async auditionLeavers(teamId) { if (!meRow()?.is_admin) return []; return leavers(teamId).map((l) => { const p = S.persons.find((x) => x.id === l.id); return { person_id: l.id, name: p ? `${p.first_name} ${p.last_name}` : l.id, reason: l.reason }; }).sort((a, b) => a.name.localeCompare(b.name)); },
+  async publishTeam(teamId, removeIds, requestPay = true) { if (!meRow()?.is_admin) throw new Error("not allowed"); const tm = S.teams.find((x) => x.id === teamId); if (!tm) throw new Error("team not found");
+    const go = new Set(leavers(teamId).map((l) => l.id).filter((pid) => removeIds.includes(pid))); const before = S.memberships.length;
+    S.memberships = S.memberships.filter((m) => !(m.team_id === teamId && m.role === "dancer" && go.has(m.person_id))); const removed = before - S.memberships.length; tm.hidden = false; admit(teamId);
+    const pay_requests = requestPay ? requestPayment(teamId) : 0; save(); emit(); return { removed, pay_requests }; },
+  async auditionRequestPayment(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const n = requestPayment(teamId); save(); emit(); return n; },
+  async auditionPay(aid, plan = "full") { const c = (S.auditions ?? []).find((x) => x.id === aid)!; const tm = S.teams.find((x) => x.id === c.team_id)!; if (c.status !== "accepted") throw new Error("not accepted"); if (tm.hidden) throw new Error("not published yet");
+    (c as { pay_chosen?: boolean }).pay_chosen = true; save(); emit(); const r = await (this as Api).appSignupTeam(c.team_id, c.person_id, plan).catch(() => null); return r ? { ok: true, ...r } : { ok: true, already: true }; },
   async auditionGetBrief(teamId) { const tm = S.teams.find((x) => x.id === teamId); return { video: tm?.audition_video_url ?? null, text: tm?.audition_text ?? null }; },
   /* publishing a team (or sending answers for a team that is not hidden) puts the selected dancers on the team – accept and payment follow later */
   async setTeamHidden(teamId, hidden) { const tm = S.teams.find((x) => x.id === teamId); if (!tm) return; const was = !!tm.hidden; tm.hidden = hidden; if (was && !hidden) admit(teamId); save(); emit(); },
   async auditionSetBrief(teamId, video, text, eventId) { const tm = S.teams.find((x) => x.id === teamId)!; tm.audition_video_url = video; tm.audition_text = text; tm.audition_event_id = eventId; save(); emit(); },
   async auditionSendBrief(teamId) { const tm = S.teams.find((x) => x.id === teamId)!; tm.audition_sent_at = now(); let n = 0; for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && (c.status === "applied" || c.status === "invited"))) { c.status = "invited"; n++; for (const pid of [c.person_id, ...S.guardians.filter((g) => g.child_id === c.person_id).map((g) => g.parent_id)]) notify(pid, "message", `Audition ${tm.name}: krav og dato er klar`, "Se video og krav på din forside – og øv dig frem til dagen.", { audition_team: teamId }); } save(); emit(); return n; },
   async auditionDecide(aid, status, scores, note) { const c = (S.auditions ?? []).find((x) => x.id === aid); if (!c) return; if (status) { c.status = status; c.decided_at = now(); } if (scores) c.scores = scores; if (note != null) c.note = note; save(); emit(); },
-  async auditionSendResults(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const tm = S.teams.find((x) => x.id === teamId)!; let n = 0; setTimeout(() => { admit(teamId); save(); emit(); }, 0); for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && ["selected", "waitlist", "declined"].includes(c.status) && !c.results_sent_at)) { c.results_sent_at = now(); n++; const title = c.status === "selected" ? `🎉 Tillykke – du er udtaget til ${tm.name}` : c.status === "waitlist" ? `${tm.name}: du står på venteliste` : `Tak for din audition til ${tm.name}`; for (const pid of [c.person_id, ...S.guardians.filter((g) => g.child_id === c.person_id).map((g) => g.parent_id)]) notify(pid, "message", title, c.status === "selected" ? "Acceptér pladsen på din forside – så er næste skridt betalingen." : "", { audition_team: teamId }); } save(); emit(); return n; },
-  async auditionRespond(aid, accept, plan = "full") { const c = (S.auditions ?? []).find((x) => x.id === aid)!; const tm = S.teams.find((x) => x.id === c.team_id)!; if (!accept) { c.status = "withdrawn"; c.responded_at = now(); const nxt = (S.auditions ?? []).find((x) => x.team_id === c.team_id && x.status === "waitlist"); if (nxt) { nxt.status = "selected"; nxt.results_sent_at = now(); notify(nxt.person_id, "message", `🎉 Der blev en plads: du er udtaget til ${tm.name}`, "Acceptér pladsen på din forside.", { audition_team: c.team_id }); } save(); emit(); return { ok: true }; } c.status = "accepted"; c.responded_at = now(); save(); emit(); const r = await (this as Api).appSignupTeam(c.team_id, c.person_id, plan).catch(() => null); return r ? { ok: true, ...r } : { ok: true, already: true }; },
+  async auditionSendResults(teamId) { if (!meRow()?.is_admin) throw new Error("not allowed"); const tm = S.teams.find((x) => x.id === teamId)!; let n = 0; setTimeout(() => { admit(teamId); save(); emit(); }, 0); for (const c of (S.auditions ?? []).filter((c) => c.team_id === teamId && ["selected", "waitlist", "declined"].includes(c.status) && !c.results_sent_at)) { c.results_sent_at = now(); n++; if (c.offer_team_id && c.status !== "selected") sendOffer(c); const title = c.status === "selected" ? `🎉 Tillykke – du er udtaget til ${tm.name}` : c.status === "waitlist" ? `${tm.name}: du står på venteliste` : `Tak for din audition til ${tm.name}`; for (const pid of [c.person_id, ...S.guardians.filter((g) => g.child_id === c.person_id).map((g) => g.parent_id)]) notify(pid, "message", title, c.status === "selected" ? "Acceptér pladsen på din forside – så er næste skridt betalingen." : "", { audition_team: teamId }); } save(); emit(); return n; },
+  async auditionRespond(aid, accept, plan = "full") { const c = (S.auditions ?? []).find((x) => x.id === aid)!; const tm = S.teams.find((x) => x.id === c.team_id)!; if (!accept) { c.status = "withdrawn"; c.responded_at = now(); const nxt = (S.auditions ?? []).find((x) => x.team_id === c.team_id && x.status === "waitlist"); if (nxt) { nxt.status = "selected"; nxt.results_sent_at = now(); notify(nxt.person_id, "message", `🎉 Der blev en plads: du er udtaget til ${tm.name}`, "Acceptér pladsen på din forside.", { audition_team: c.team_id }); } save(); emit(); return { ok: true }; } c.status = "accepted"; c.responded_at = now(); if (tm.hidden) { save(); emit(); return { ok: true, pending: true, team: tm.name }; } admit(c.team_id); save(); emit(); const r = await (this as Api).appSignupTeam(c.team_id, c.person_id, plan).catch(() => null); return r ? { ok: true, ...r } : { ok: true, already: true }; },
   async uploadAuditionVideo(_teamId, file) { return URL.createObjectURL(file); },
   async auditionNewRound(teamId) { const tm = S.teams.find((x) => x.id === teamId)!; tm.audition_round = (tm.audition_round ?? 1) + 1; tm.audition_open = true; tm.hidden = true; tm.audition_video_url = null; tm.audition_text = null; tm.audition_event_id = null; tm.audition_sent_at = null; tm.signup_open = true; S.auditions = (S.auditions ?? []).filter((c) => c.team_id !== teamId); save(); emit(); return tm.audition_round; },
   async listSiteTrainers() {

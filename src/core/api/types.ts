@@ -45,7 +45,11 @@ export type Insights = {
 };
 export type AuditionStatus = "applied" | "invited" | "selected" | "waitlist" | "declined" | "accepted" | "withdrawn";
 export type AuditionCandidate = { id: string; team_id: string; person_id: string; person_name: string; birth_year: number | null; status: AuditionStatus; round?: number; current_round?: boolean; scores: Record<string, number>; note: string | null; created_at: string; decided_at: string | null; results_sent_at: string | null; responded_at: string | null;
-  team_name: string; audition_video_url: string | null; audition_text: string | null; audition_event_id: string | null; audition_sent_at: string | null; audition_at: string | null; audition_place: string | null };
+  team_name: string; audition_video_url: string | null; audition_text: string | null; audition_event_id: string | null; audition_sent_at: string | null; audition_at: string | null; audition_place: string | null;
+  /** a place on another team offered by the administrator to a dancer who was not picked (0089); the dancer sees it once it is sent */
+  offer_team_id?: string | null; offer_team_name?: string | null; offer_status?: "offered" | "accepted" | "declined" | null; offer_sent_at?: string | null;
+  /** the payment request went out (when the team was published); pay_due = accepted, requested and no payment chosen yet */
+  pay_requested_at?: string | null; pay_due?: boolean };
 export type Feedback = { id: string; person_id: string | null; person_name: string | null; mood: "love" | "ok" | "meh"; body: string; context: string | null; created_at: string; read_at: string | null };
 
 /** What a payment is for – decides which MobilePay box it goes to. */
@@ -498,6 +502,18 @@ export interface Api {
   auditionRespond(id: string, accept: boolean, plan?: string): Promise<{ ok: boolean; already?: boolean; id?: string; reference?: string; amount_dkk?: number | null; team?: string; installments?: number; per_rate_dkk?: number | null; note?: string | null }>;
   uploadAuditionVideo(teamId: string, file: File): Promise<string>;
   auditionNewRound(teamId: string): Promise<number>;
+  /** admin: offer a dancer who is not picked a place on another team (null takes the offer back) */
+  auditionOffer(id: string, teamId: string | null): Promise<void>;
+  /** the dancer (or a parent) answers the offer: yes = on that team at once, then the payment */
+  auditionOfferRespond(id: string, accept: boolean, plan?: string): Promise<{ ok: boolean; already?: boolean; id?: string; reference?: string; amount_dkk?: number | null; team?: string; installments?: number; per_rate_dkk?: number | null; note?: string | null }>;
+  /** admin: the team's current dancers who were not picked in this round – they leave the team when it is published */
+  auditionLeavers(teamId: string): Promise<{ person_id: string; name: string; reason: "not_selected" | "no_answer" }[]>;
+  /** admin: publish a hidden team; the listed dancers (from auditionLeavers) leave it first. Returns how many left. */
+  publishTeam(teamId: string, removeIds: string[], requestPay?: boolean): Promise<{ removed: number; pay_requests: number }>;
+  /** admin: send the payment request to the accepted dancers who have not got one (publishTeam does it by default) */
+  auditionRequestPayment(teamId: string): Promise<number>;
+  /** the dancer (or a parent) picks a plan for an accepted place once the team is published – same answer as auditionRespond */
+  auditionPay(id: string, plan?: string): Promise<{ ok: boolean; already?: boolean; id?: string; reference?: string; amount_dkk?: number | null; team?: string; installments?: number; per_rate_dkk?: number | null; note?: string | null }>;
   // insights + feedback (0054)
   touchSeen(): Promise<void>;
   appInsights(): Promise<Insights>;

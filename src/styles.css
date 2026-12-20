@@ -1217,3 +1217,8 @@ a.cta.calgo { display:block; text-align:center; text-decoration:none; color:#141
 .cal .ev.busy { background:repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 6px, rgba(255,255,255,.015) 6px 12px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); cursor:default; }
 .cal .ev.busy b { font-weight:400; display:flex; align-items:center; gap:4px; }
 .item.busyrow { cursor:default; color:var(--muted); } .item.busyrow b { font-weight:400; display:inline-flex; align-items:center; gap:5px; }
+
+/* audition is open: the one button on Home, for everybody */
+.auditionopen { display:grid; gap:6px; padding:16px 16px 14px; margin:0 0 12px; border-radius:16px; border:1px solid rgba(201,162,74,.5); background:linear-gradient(180deg, rgba(201,162,74,.14), rgba(201,162,74,.04)); }
+.auditionopen strong.display { font-size:1.35rem; font-weight:500; } .auditionopen p { margin:0 0 6px; line-height:1.45; }
+.offerbox { width:100%; padding:12px; border-radius:12px; border:1px solid rgba(201,162,74,.45); background:rgba(201,162,74,.08); }

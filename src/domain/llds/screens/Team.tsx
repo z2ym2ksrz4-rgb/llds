@@ -101,7 +101,7 @@ export function TeamScreen() {
       <header className="topbar"><h1 className="display">{team.name}</h1><TopRight /></header>
       <TeamPicker />
       <LockedTeam team={team} onJoin={() => setJoinOpen(true)} />
-      {joinOpen && <JoinTeam onClose={() => setJoinOpen(false)} toast={say} />}
+      {joinOpen && <JoinTeam mode="audition" initialTeam={team.id} onClose={() => setJoinOpen(false)} toast={say} />}
       <Toast msg={toast} />
     </section>
   );

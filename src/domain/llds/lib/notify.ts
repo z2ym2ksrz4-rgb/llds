@@ -3,6 +3,7 @@ import type { Me, NotifyPrefs } from "@/core/api";
 /** Notification kinds a person can switch on/off. `admin` kinds only show for admins (they are only ever sent to admins). */
 export const NOTIFY_KINDS: { key: string; emoji: string; admin?: boolean }[] = [
   { key: "message", emoji: "✉️" },
+  { key: "audition", emoji: "🎭" },
   { key: "session", emoji: "⚠️" },
   { key: "substitute", emoji: "🙋" },
   { key: "event", emoji: "📅" },

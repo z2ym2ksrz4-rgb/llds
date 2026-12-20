@@ -89,7 +89,8 @@ function PaymentRow({ p, onPay }: { p: WebSignup; onPay: () => void }) {
 }
 
 /** "Tilmeld nyt hold" for signed-in members: pick dancer + team + plan → payment request with automatic family discount. */
-export function JoinTeam({ onClose, toast, initialTeam }: { onClose: () => void; toast: (m: string) => void; initialTeam?: string | null }) {
+/** mode "audition": the list is only the audition teams whose sign-up is open – also teams the dancer is already on (everybody auditions before each season). */
+export function JoinTeam({ onClose, toast, initialTeam, mode = "join" }: { onClose: () => void; toast: (m: string) => void; initialTeam?: string | null; mode?: "join" | "audition" }) {
   const { t } = useTranslation();
   const me = useAuth((s) => s.me)!;
   const setTab = useNav((n) => n.setTab);
@@ -107,7 +108,7 @@ export function JoinTeam({ onClose, toast, initialTeam }: { onClose: () => void;
   const [canCome, setCanCome] = useState(false);
   const [events, setEvents] = useState<Event[]>([]);
   const [done, setDone] = useState<{ id: string; reference: string; amount_dkk: number | null; discount_pct: number; team: string; installments?: number; per_rate_dkk?: number | null; note?: string | null } | null>(null);
-  useEffect(() => { void api.listTeams().then((ts) => { const vis = ts.filter((x) => x.visibility !== "private"); setTeams(vis); if (initialTeam) setTeam(vis.find((x) => x.id === initialTeam) ?? null); }); void api.signupsOpen().then(setOpenAll).catch(() => setOpenAll(true)); }, [initialTeam]);
+  useEffect(() => { void api.listTeams().then((ts) => { const mineIds = new Set(me.memberships.map((m) => m.team_id)); const vis = ts.filter((x) => x.visibility !== "private" || (mode === "audition" && (mineIds.has(x.id) || x.id === initialTeam))); setTeams(vis); if (initialTeam) setTeam(vis.find((x) => x.id === initialTeam) ?? null); }); void api.signupsOpen().then(setOpenAll).catch(() => setOpenAll(true)); }, [initialTeam]);
   useEffect(() => { setApplied(false); setCanCome(false); setErr(null); }, [team?.id, who]);
   useEffect(() => { void api.listEvents().then(setEvents).catch(() => setEvents([])); }, []);
   useEffect(() => { if (!team) { setQ(null); return; } let on = true; api.myQuote(team.id, plan).then((r) => { if (on) setQ(r); }).catch(() => setQ(null)); return () => { on = false; }; }, [team, plan]);
@@ -120,19 +121,20 @@ export function JoinTeam({ onClose, toast, initialTeam }: { onClose: () => void;
   if (done && done.amount_dkk == null) return <Sheet onClose={onClose} eyebrow={done.team} title={t("pay.requested")}><p className="small">{done.note ?? t("pay.ratesText")}</p><button className="cta" onClick={onClose}>{t("common.ok")}</button></Sheet>;
   if (done) return <PaySheet kind="season" amount={(done.installments ?? 1) > 1 ? done.per_rate_dkk ?? done.amount_dkk ?? 0 : done.amount_dkk ?? 0} reference={(done.installments ?? 1) > 1 ? `${done.reference} rate 1/${done.installments}` : done.reference} title={`${done.team}${(done.installments ?? 1) > 1 ? ` · ${t("pay.firstRate")} 1/${done.installments}` : ""}`} onClose={onClose} onPaid={async () => { await api.claimPaymentPaid(done.id); toast(t("pay.claimed")); onClose(); }}  extra={<div className="caloffer" data-testid="join-cal"><CalendarAdd series className="ghost" testid="join-cal-add" label={t("cal.teamOffer")} items={calItems} /></div>} />;
   if (childLogin) return <Sheet onClose={onClose} eyebrow={t("pay.joinEyebrow")} title={t("pay.join")}><p className="small">{t("pay.childCannot")}</p><button className="cta" onClick={onClose}>{t("common.ok")}</button></Sheet>;
+  const aud = mode === "audition"; const listed = aud ? teams.filter((x) => state(x) === "audition") : teams.filter((x) => !memberOf.has(x.id));
   const st = team ? state(team) : "open";
   const audAt = team?.audition_event_id ? events.find((e) => e.id === team.audition_event_id) ?? null : null;
   return (
-    <Sheet onClose={onClose} eyebrow={t("pay.joinEyebrow")} title={team ? team.name : t("pay.join")}>
+    <Sheet onClose={onClose} eyebrow={aud ? t("audition.title") : t("pay.joinEyebrow")} title={team ? team.name : aud ? t("audition.joinTitle") : t("pay.join")}>
       {!openAll && <p className="small" style={{ margin: 0, color: "var(--gold2)" }}>{t("pay.allClosed")}</p>}
       {people.length > 1 && <div className="field"><span>{t("pay.who")}</span><div className="chips">{people.map((p) => <button key={p.id} className={"chip" + (who === p.id ? " on" : "")} onClick={() => { setWho(p.id); }}>{p.first_name}</button>)}</div></div>}
       {!team && <div className="field"><span>{t("pay.team")}</span>
-        <div className="teamgrid join" data-testid="join-teams">{teams.filter((x) => !memberOf.has(x.id)).map((x) => { const sx = state(x); return <button key={x.id} className={"item" + (sx === "closed" ? " off" : "")} onClick={() => setTeam(x)} data-testid="join-team"><span className="grow"><span className="name">{x.name}{sx === "audition" && <span className="badge-audition">{t("admin.admissionKind.audition")}</span>}</span><div className="tiny">{x.style} · {x.level}{x.day_time ? ` · ${x.day_time}` : ""}{sx === "closed" ? ` · ${t("pay.closedChip")}` : ""}</div></span><span className="caret">›</span></button>; })}</div>
+        <div className="teamgrid join" data-testid="join-teams">{aud && !listed.length && <p className="small muted" data-testid="audition-none">{t("audition.joinNone")}</p>}{listed.map((x) => { const sx = state(x); return <button key={x.id} className={"item" + (sx === "closed" ? " off" : "")} onClick={() => setTeam(x)} data-testid="join-team"><span className="grow"><span className="name">{x.name}{sx === "audition" && <span className="badge-audition">{t("admin.admissionKind.audition")}</span>}</span><div className="tiny">{x.style} · {x.level}{!aud && x.day_time ? ` · ${x.day_time}` : ""}{aud && memberOf.has(x.id) ? ` · ${t("audition.onTeamNow")}` : ""}{sx === "closed" ? ` · ${t("pay.closedChip")}` : ""}</div></span><span className="caret">›</span></button>; })}</div>
       </div>}
       {team && (<>
         <button className="linklike small" style={{ alignSelf: "flex-start" }} onClick={() => setTeam(null)}>‹ {t("pay.otherTeam")}</button>
         {team.description && <p className="small muted" style={{ margin: 0 }}>{team.description.slice(0, 280)}{team.description.length > 280 ? "…" : ""}</p>}
-        <div className="tiny">{[team.day_time, team.years, team.level].filter(Boolean).join(" · ")}</div>
+        <div className="tiny">{[aud ? null : team.day_time, team.years, team.level].filter(Boolean).join(" · ")}</div>
         {st === "closed" && <div className="card" data-testid="join-closed"><strong>{t("pay.closedTitle")}</strong><p className="small muted" style={{ margin: "4px 0 0" }}>{t("pay.closedBody")}</p></div>}
         {st === "audition" && <div className="card" data-testid="join-audition"><strong>{t("pay.auditionTitle")}</strong><p className="small muted" style={{ margin: "4px 0 0" }}>{team.admission_note || t("pay.auditionBody")}</p>
           <div className="small" style={{ margin: "10px 0 0" }}>📅 {audAt ? `${t("audition.dateLabel")}: ${dateLabel(audAt.starts_at)} ${hm(audAt.starts_at)}${audAt.place ? ` · ${audAt.place}` : ""}` : t("audition.dateTba")}</div>

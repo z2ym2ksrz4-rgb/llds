@@ -13,6 +13,7 @@ const DISMISS_KEY = "llds_news_dismissed";
 /** Which tab a notification belongs to, and what to open there. Nothing to open → just the tab. */
 export function targetOf(n: Notification): { tab: Tab; ref: Record<string, string> } | null {
   const r = n.ref ?? {};
+  if (n.kind === "audition") return { tab: "home", ref: { audition: "1" } };
   if (r.session_id) return { tab: "rooms", ref: { session_id: r.session_id } };
   if (r.booking_id) return { tab: "rooms", ref: { booking_id: r.booking_id } };
   if (r.event_id) return { tab: "events", ref: { event_id: r.event_id } };
